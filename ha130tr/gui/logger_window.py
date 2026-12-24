@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 import pyqtgraph as pg
 from PySide6.QtCore import QObject, QProcess, Qt, QTimer, Signal
-from PySide6.QtGui import QGuiApplication
+from PySide6.QtGui import QGuiApplication, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QApplication,
     QComboBox,
@@ -83,6 +83,9 @@ pg.setConfigOptions(antialias=False, background="w", foreground="k")
 
 WINDOWS_S = (5, 10, 30, 60, 120, 300, 600)  # 그래프 표시 구간 선택지 (초)
 REC_BRUSH = (208, 59, 59, 38)  # 기록한 구간 배경 (연한 빨강)
+# 기록 단축키: 시작과 종료를 다른 키로 (같은 키를 두 번 눌러도 반대 동작이 되지 않게). 창 안 어느 칸에 있어도 동작
+START_KEY = "F5"
+STOP_KEY = "F6"
 
 
 # ---------------------------------------------------------------------------
@@ -370,7 +373,8 @@ class CurrentPanel(QGroupBox):
 class RecordPanel(QGroupBox):
     """접미사, 파일 이름 미리보기, 저장 폴더, [기록 시작/종료]."""
 
-    toggleRequested = Signal()
+    toggleRequested = Signal()  # 버튼: 기록 중이 아니면 시작, 기록 중이면 종료
+    startRequested = Signal()  # 접미사 칸에서 Enter: 시작만
     changeDirRequested = Signal()
 
     def __init__(self, parent=None):
@@ -399,7 +403,8 @@ class RecordPanel(QGroupBox):
         row.addStretch(1)
         g.addLayout(row, 3, 1, 1, 2)
 
-        self.btn_rec = QPushButton(tr("● 기록 시작"))
+        self.btn_rec = QPushButton(tr("● 기록 시작 ({key})", key=START_KEY))
+        self.btn_rec.setToolTip(tr("단축키: {start} = 기록 시작, {stop} = 기록 종료", start=START_KEY, stop=STOP_KEY))
         self.btn_rec.setMinimumHeight(42)
         self.btn_rec.setStyleSheet(rec_button_style(False))
         self.btn_rec.clicked.connect(self.toggleRequested)
@@ -411,8 +416,7 @@ class RecordPanel(QGroupBox):
         self.update_preview(None)
 
     def _enter(self) -> None:
-        if self.btn_rec.isEnabled() and self.btn_rec.text().startswith("●"):
-            self.toggleRequested.emit()
+        self.startRequested.emit()
 
     def update_preview(self, recording_path: Path | None) -> None:
         if recording_path is not None:
@@ -428,11 +432,11 @@ class RecordPanel(QGroupBox):
     def update_state(self, ctl: LoggerController) -> None:
         rec = ctl.recorder
         if rec.active:
-            txt = tr("■ 기록 종료   {t}", t=fmt_elapsed(rec.elapsed_s))
+            txt = tr("■ 기록 종료 ({key})   {t}", key=STOP_KEY, t=fmt_elapsed(rec.elapsed_s))
             state = tr("● 기록 중 · {n:,} 행", n=rec.count)
             color = REC
         else:
-            txt = tr("● 기록 시작")
+            txt = tr("● 기록 시작 ({key})", key=START_KEY)
             state = tr("대기 중 (수신·그래프는 동작, 저장 안 함)") if ctl.connected else tr("장비에 연결하면 기록할 수 있습니다.")
             color = MUTED
         if txt != self.btn_rec.text():
@@ -799,6 +803,9 @@ class LoggerWindow(QMainWindow):
         self.conn.unit.currentIndexChanged.connect(self._unit_changed)
         self.lang_box.languageChosen.connect(self._language_selected)
         self.record.toggleRequested.connect(self.toggle_recording)
+        self.record.startRequested.connect(self.start_recording)
+        for key, slot in ((START_KEY, self.start_recording), (STOP_KEY, self.stop_recording)):
+            QShortcut(QKeySequence(key), self, activated=slot)
         self.record.changeDirRequested.connect(self._change_dir)
         self.record.btn_open_dir.clicked.connect(lambda: open_folder(self.ctl.record_dir))
         self.last.btn_view.clicked.connect(self._open_in_viewer)
@@ -842,11 +849,18 @@ class LoggerWindow(QMainWindow):
 
     # ------------------------------------------------------------ 기록
     def toggle_recording(self) -> None:
+        if self.ctl.recorder.active:
+            self.stop_recording()
+        else:
+            self.start_recording()
+
+    def start_recording(self) -> None:
+        """기록 시작 (버튼, 접미사 칸 Enter, START_KEY). 이미 기록 중이면 아무것도 하지 않는다."""
         ctl = self.ctl
         if ctl.recorder.active:
-            ctl.stop_recording()
             return
         if not ctl.connected:
+            self.statusBar().showMessage(tr("장비에 연결하면 기록할 수 있습니다."), 3000)
             return
         try:
             path = ctl.start_recording(self.record.suffix.text())
@@ -857,6 +871,11 @@ class LoggerWindow(QMainWindow):
             )
             return
         self.statusBar().showMessage(tr("기록 시작: {name}", name=path.name), 3000)
+
+    def stop_recording(self) -> None:
+        """기록 종료 (버튼, STOP_KEY). 기록 중이 아니면 아무것도 하지 않는다."""
+        if self.ctl.recorder.active:
+            self.ctl.stop_recording()
 
     def _on_recording_changed(self, on: bool) -> None:
         self.record.update_preview(self.ctl.recorder.path if on else None)

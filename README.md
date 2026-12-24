@@ -17,7 +17,7 @@
 
 - **로거**
   - 창 위쪽에서 포트·통신 속도·토크 단위를 고르고 연결합니다. LED와 상태 글로 수신 상태(Hz)가 보입니다.
-  - 켜 둔 채 여러 번 기록할 수 있고 기록마다 새 파일이 생깁니다. 파일 이름에 접미사를 붙일 수 있습니다.
+  - 켜 둔 채 여러 번 기록할 수 있고 기록마다 새 파일이 생깁니다. 파일 이름에 접미사를 붙일 수 있습니다. 단축키 F5 = 기록 시작, F6 = 기록 종료.
   - 행마다 바로 저장하므로 프로그램이 비정상 종료돼도 그때까지의 데이터는 남습니다.
   - 연결이 끊기면 1초마다 다시 연결하고 같은 파일에 이어서 기록합니다.
   - 연결, 기록, 수신 없음 같은 일은 이벤트 로그에 시각과 함께 남습니다.
@@ -31,7 +31,7 @@
 
 1. [Releases](https://github.com/KimTeddy/2611_HA-130TR_Data_Logger_Viewer/releases) 에서 `HA130TR-v<버전>-win64.zip` 을 받아 압축을 풉니다 (Windows 10/11 64비트).
 2. `HA130TR` 폴더의 `HA130TR-Logger.exe` 를 더블클릭합니다.
-3. 포트를 고르고 **[연결]** → **[● 기록 시작]** 을 누릅니다. 기록한 파일은 **[뷰어로 열기]** 로 바로 볼 수 있습니다.
+3. 포트를 고르고 **[연결]** → **[● 기록 시작]** (F5) 을 누릅니다. 끝낼 때는 **[■ 기록 종료]** (F6). 기록한 파일은 **[뷰어로 열기]** 로 바로 볼 수 있습니다.
 
 #### 처음 실행할 때 경고
 
@@ -77,7 +77,7 @@ Python 3.10 이상(python.org) 또는 [uv](https://docs.astral.sh/uv/) 가 필�
 | ④ | 연결 상태 | 초록 = 수신 중(수신 주파수), 노랑 = 데이터 기다리는 중 또는 2초 넘게 수신 없음, 빨강 = 연결 끊김(1초마다 다시 연결), 회색 = 연결 안 됨 |
 | ⑤ | 화면 언어 | 한국어 / English. 로거와 뷰어가 같은 설정을 씁니다 |
 | ⑥ | 현재 값 | 토크, 회전수, 수신 주기(최근 평균), 받은 사이클 수 |
-| ⑦ | CSV 기록 | 파일 이름 접미사(입력 칸에서 Enter = 기록 시작), 저장될 파일 이름, 저장 폴더 [변경…] [폴더 열기], **[● 기록 시작] / [■ 기록 종료]** 버튼(기록 중에는 경과 시간), 기록한 행 수 |
+| ⑦ | CSV 기록 | 파일 이름 접미사(입력 칸에서 Enter = 기록 시작), 저장될 파일 이름, 저장 폴더 [변경…] [폴더 열기], **[● 기록 시작] / [■ 기록 종료]** 버튼(기록 중에는 경과 시간), 기록한 행 수. 단축키 **F5 = 기록 시작, F6 = 기록 종료** (창 안 어디서나, 같은 키를 두 번 눌러도 반대로 바뀌지 않음) |
 | ⑧ | 마지막 기록 | 방금 저장한 파일의 행 수, 길이, 수신 주기. **[뷰어로 열기]** 로 그 파일을 뷰어에서 엽니다 |
 | ⑨ | 그래프 도구 | 표시 구간(5\~600 s), 일시정지, ▶ 실시간(최신 데이터 따라가기), 지우기(그래프만 지움, CSV는 그대로) |
 | ⑩ | 그래프 | 토크 / 회전수 2단, 시간축 공유. **빨간 배경 = 기록한 구간**. 마우스 휠 = 시간축 확대/축소, 끌기 = 시간축 이동. 세로축은 보이는 데이터에 자동으로 맞춰집니다 |
@@ -160,7 +160,7 @@ A Windows toolkit for the HAIAM **HA-130TR** torque/RPM indicator. It plots the 
 
 - **Logger**
   - Choose the port, baud rate and torque unit at the top of the window and connect. An LED and a status text show the link state (receive rate in Hz).
-  - Record as many times as you like without restarting, each recording to a new file. You can add a suffix to the file name.
+  - Record as many times as you like without restarting, each recording to a new file. You can add a suffix to the file name. Shortcuts: F5 = start recording, F6 = stop recording.
   - Every row is written to disk at once, so the data up to that point survives a crash.
   - If the link drops, it reconnects every second and keeps recording to the same file.
   - Events such as connecting, recording and missing data go to the event log with a timestamp.
@@ -174,7 +174,7 @@ A Windows toolkit for the HAIAM **HA-130TR** torque/RPM indicator. It plots the 
 
 1. Download `HA130TR-v<version>-win64.zip` from [Releases](https://github.com/KimTeddy/2611_HA-130TR_Data_Logger_Viewer/releases) and unzip it (Windows 10/11, 64-bit).
 2. Double-click `HA130TR-Logger.exe` in the `HA130TR` folder.
-3. Choose a port, click **[Connect]**, then **[● Start recording]**. Click **[Open in viewer]** to look at the file you just recorded.
+3. Choose a port, click **[Connect]**, then **[● Start recording]** (F5). To finish, click **[■ Stop recording]** (F6). Click **[Open in viewer]** to look at the file you just recorded.
 
 #### Warning on first run
 
@@ -220,7 +220,7 @@ The first time you run `run_logger.bat` or `run_viewer.bat`, it creates `.venv` 
 | ④ | Link state | Green = receiving (receive rate), yellow = waiting for data or nothing received for over 2 s, red = link lost (reconnects every second), gray = not connected |
 | ⑤ | Display language | 한국어 / English. The logger and the viewer share this setting |
 | ⑥ | Current values | Torque, speed, receive period (recent mean), cycles received |
-| ⑦ | CSV recording | File name suffix (Enter in the box = start recording), the file name to be used, save folder [Change…] [Open folder], the **[● Start recording] / [■ Stop recording]** button (shows the elapsed time while recording), rows recorded |
+| ⑦ | CSV recording | File name suffix (Enter in the box = start recording), the file name to be used, save folder [Change…] [Open folder], the **[● Start recording] / [■ Stop recording]** button (shows the elapsed time while recording), rows recorded. Shortcuts **F5 = start recording, F6 = stop recording** (anywhere in the window; pressing the same key twice never does the opposite) |
 | ⑧ | Last recording | Rows, length and receive period of the file just saved. **[Open in viewer]** opens that file in the viewer |
 | ⑨ | Plot tools | Time window (5–600 s), Pause, ▶ Live (follow the latest data), Clear (clears only the plot; the CSV stays) |
 | ⑩ | Plots | Torque / speed in two rows sharing the time axis. **Red background = recorded range**. Mouse wheel = zoom the time axis, drag = pan it. The vertical axis fits the visible data automatically |
