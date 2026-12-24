@@ -138,6 +138,7 @@ class LoggerController(QObject):
             return False
         self.port = ps
         self.rx.link_up()
+        self.rx.start_clock()
         stop = threading.Event()
         th = threading.Thread(
             target=read_loop, args=(ps.open, ser, self.rx, stop, self.events), name="serial-rx", daemon=True
@@ -156,6 +157,7 @@ class LoggerController(QObject):
         self._stop.set()
         self._thread.join(timeout=2.0)
         self._thread = self._stop = None
+        self.rx.stop_clock()
         self.events.info(tr("연결 해제: {port}", port=self.port.port if self.port else "-"))
         self.connectedChanged.emit(False)
 

@@ -101,10 +101,13 @@ class Receiver:
         self.latest: dict[str, float | None] = {ch: None for ch in CHANNELS}
 
         # 연결/수신 상태 (화면에서 읽음)
-        self.t0 = time.perf_counter()  # 그래프 시간축 0
-        self.last_rx = self.t0  # 마지막 유효 줄 수신 (perf_counter)
+        self.last_rx = time.perf_counter()  # 마지막 유효 줄 수신 (perf_counter)
         self.port_open = False
         self.cycles_at_connect = 0
+
+        # 그래프 시간축: 연결해 있는 동안만 흐르는 시계 (연결 전이나 끊은 뒤에는 멈춰서 그래프가 흘러가지 않음)
+        self._clock_acc = 0.0  # 지난 연결들 동안 흐른 시간 (s)
+        self._clock_start: float | None = None  # 지금 연결을 시작한 때 (perf_counter), 연결 안 됨이면 None
 
         # 그래프용 데이터 (수신 스레드가 쓰고 화면이 읽음)
         self.lock = threading.Lock()
@@ -112,8 +115,33 @@ class Receiver:
         self.plot_v = {ch: deque(maxlen=PLOT_BUFFER) for ch in CHANNELS}
 
     # ------------------------------------------------------------ 상태
+    def start_clock(self) -> None:
+        """연결: 그래프 시계를 다시 흐르게 한다. 지난 데이터가 있으면 선을 끊어 둔다 (연결하지 않은 동안은 이어 그리지 않음)."""
+        with self.lock:
+            if self._clock_start is not None:
+                return
+            if self.plot_t:
+                self.plot_t.append(self._clock_acc)
+                for d in self.plot_v.values():
+                    d.append(float("nan"))
+            self._clock_start = time.perf_counter()
+
+    def stop_clock(self) -> None:
+        """연결 해제: 그래프 시계를 멈춘다."""
+        with self.lock:
+            if self._clock_start is not None:
+                self._clock_acc += time.perf_counter() - self._clock_start
+                self._clock_start = None
+
+    def _clock_at(self, perf: float) -> float:
+        if self._clock_start is None:
+            return self._clock_acc
+        return self._clock_acc + max(0.0, perf - self._clock_start)
+
     def elapsed(self) -> float:
-        return time.perf_counter() - self.t0
+        """그래프 시간축의 현재 시각 (s): 연결해 있던 시간의 합."""
+        with self.lock:  # 연결 해제 중에 반쯤 바뀐 값을 읽지 않도록
+            return self._clock_at(time.perf_counter())
 
     def link_up(self) -> None:
         """포트를 (다시) 열었음: 받다 만 사이클은 버리고 다음 S1 부터 다시 시작."""
@@ -178,7 +206,7 @@ class Receiver:
         written = self.recorder.write(t, values)
         with self.lock:
             self.cycles += 1
-            self.plot_t.append(self.rec_perf - self.t0)
+            self.plot_t.append(self._clock_at(self.rec_perf))
             for ch, v in zip(CHANNELS, values):
                 self.plot_v[ch].append(float("nan") if v is None else v)
                 if v is not None:
