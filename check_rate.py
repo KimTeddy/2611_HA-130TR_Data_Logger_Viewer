@@ -8,6 +8,7 @@ CSV 파일은 만들지 않는다.
     python check_rate.py --port COM4 --baud 9600 --duration 10
 """
 import argparse
+import os
 import re
 import statistics
 import sys
@@ -20,41 +21,11 @@ try:
 except ImportError:
     sys.exit("pyserial이 필요합니다:  pip install -r requirements.txt")
 
-from _version import __version__
+from ha130tr import __version__
+from ha130tr.console import ask_port, pause_if_own_console, safe_console_output
 
 LINE_RE = re.compile(r"^\s*(S\d+)\s*,\s*([A-Za-z]+)\s*,\s*([+-]?\s*\d+(?:\.\d+)?)\s*$")
 PARITY = {"N": serial.PARITY_NONE, "E": serial.PARITY_EVEN, "O": serial.PARITY_ODD}
-
-
-def owns_console():
-    """이 프로세스 혼자 콘솔을 쓰면 True (exe를 더블클릭한 경우: 끝나면 창이 바로 닫힘)"""
-    try:
-        import ctypes
-        return ctypes.windll.kernel32.GetConsoleProcessList((ctypes.c_ulong * 4)(), 4) == 1
-    except Exception:
-        return False
-
-
-def pause_if_own_console():
-    """창이 닫히기 전에 결과를 읽을 수 있게 Enter를 기다림 (명령 프롬프트에서 실행하면 그냥 끝남)"""
-    if owns_console():
-        try:
-            input("\nEnter 를 누르면 창을 닫습니다...")
-        except (EOFError, KeyboardInterrupt):
-            pass
-
-
-def ask_port():
-    """포트를 못 열었을 때 다른 포트를 입력받음. 빈 입력이나 입력 불가(리다이렉트)면 None"""
-    if not sys.stdin or not sys.stdin.isatty():
-        return None
-    try:
-        s = input("다른 포트를 입력하세요 (예: COM5 또는 5, 그냥 Enter = 종료): ").strip()
-    except (EOFError, KeyboardInterrupt):
-        return None
-    if not s:
-        return None
-    return f"COM{s}" if s.isdigit() else s
 
 
 def summarize(name, times):
@@ -74,7 +45,7 @@ def summarize(name, times):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="HA-130TR 수신 주기 측정")
+    ap = argparse.ArgumentParser(prog=os.path.splitext(os.path.basename(sys.argv[0]))[0], description="HA-130TR 수신 주기 측정")
     ap.add_argument("--port", default="COM4")
     ap.add_argument("--baud", type=int, default=9600)
     ap.add_argument("--parity", choices=PARITY.keys(), default="N")
@@ -84,6 +55,7 @@ def main():
     ap.add_argument("--raw", action="store_true", help="수신 줄과 상대 시각 출력")
     ap.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     args = ap.parse_args()
+    safe_console_output()
 
     while True:
         try:

@@ -1,0 +1,231 @@
+"""영어 번역 (키 = 한국어 원문, 값 = 영어). tools/i18n_check.py 로 빠진 키와 자리표시자를 검사한다."""
+
+EN: dict[str, str] = {
+    # --- ha130tr/console.py, cli.py, events.py (콘솔) ---
+    "\nEnter 를 누르면 창을 닫습니다...": "\nPress Enter to close this window...",
+    "다른 포트를 입력하세요 (예: COM5 또는 5, 그냥 Enter = 종료): ": "Enter another port (e.g. COM5 or 5, just Enter = quit): ",
+    "[경고] ": "[WARNING] ",
+    "[오류] ": "[ERROR] ",
+    "포트 : {desc}": "Port   : {desc}",
+    "단위 : Torque = {unit} (장비 F-13 설정과 같아야 함), RPM": "Units  : Torque = {unit} (must match device setting F-13), RPM",
+    "저장 : {path}": "Folder : {path}",
+    "기록 : {path}": "File   : {path}",
+    "종료 : Ctrl+C": "Stop   : Ctrl+C",
+    "주기 {ms:4.0f} ms": "period {ms:4.0f} ms",
+    "[오류] {port} 를 열 수 없습니다: {e}": "[ERROR] Cannot open {port}: {e}",
+    "  - Tera Term 등 다른 프로그램이 포트를 쓰고 있으면 먼저 닫아 주세요.": (
+        "  - If another program (Tera Term etc.) is using the port, close it first."
+    ),
+    "  - 사용 가능한 포트: {ports}": "  - Available ports: {ports}",
+    "(없음)": "(none)",
+    "저장: {path}": "Saved: {path}",
+    # --- ha130tr/receiver.py ---
+    "형식이 맞지 않는 줄 무시 #{n}: {line}": "Ignored a line with an unexpected format #{n}: {line}",
+    "시리얼 포트 다시 연결됨": "Serial port reconnected",
+    " - 같은 파일에 이어서 기록합니다.": " - recording continues in the same file.",
+    "데이터 수신 시작": "Receiving data",
+    "{sec:.0f}초 이상 데이터 수신 없음 (장비 전원 / 케이블 / 통신 속도 / F-09 ID=00 확인)": (
+        "No data for more than {sec:.0f} s (check device power / cable / baud rate / F-09 ID=00)"
+    ),
+    "데이터 수신 재개": "Data reception resumed",
+    "시리얼 통신 끊김: {e} — {sec:.0f}초마다 다시 연결을 시도합니다.": (
+        "Serial connection lost: {e} — retrying every {sec:.0f} s."
+    ),
+    # --- ha130tr/recorder.py ---
+    "<시작시각>": "<start-time>",
+    "{rows:,} 행, 길이 {dur:,.1f} s": "{rows:,} rows, length {dur:,.1f} s",
+    "주기: 평균 {mean:.1f} ms, 최소 {lo:.0f} ms, 최대 {hi:.0f} ms": "Period: mean {mean:.1f} ms, min {lo:.0f} ms, max {hi:.0f} ms",
+    "수신 끊김 구간: {n}회 (CSV 의 Interval_ms > {ms} 인 행)": "Reception gaps: {n} (rows with Interval_ms > {ms} in the CSV)",
+    # --- ha130tr/logdata.py ---
+    "빈 파일입니다.": "The file is empty.",
+    "HA-130TR 로거 CSV 가 아닙니다 (Timestamp 열 없음).": "Not an HA-130TR logger CSV (no Timestamp column).",
+    "데이터 행이 없습니다.": "The file has no data rows.",
+    "Timestamp 열을 읽을 수 없습니다.": "Cannot read the Timestamp column.",
+    "시작 시각": "Start time",
+    "종료 시각": "End time",
+    "구간 길이": "Length",
+    "구간 위치": "Position",
+    "샘플 수": "Samples",
+    "평균 주기": "Mean period",
+    "샘플링": "Sampling rate",
+    "수신 끊김": "Reception gaps",
+    "{n} 회": "{n}",
+    "평균": "Mean",
+    "표준편차": "Std. deviation",
+    "최소": "Min",
+    "최소 위치 [s]": "Min at [s]",
+    "최대": "Max",
+    "최대 위치 [s]": "Max at [s]",
+    "피크-피크": "Peak-to-peak",
+    "시작값": "First value",
+    "끝값": "Last value",
+    "변화량 (끝-시작)": "Change (last - first)",
+    "유효 샘플": "Valid samples",
+    "파일": "File",
+    "통계": "Statistic",
+    # --- ha130tr/gui/app.py, widgets.py ---
+    "프로그램 오류 (계속 동작합니다): {exc!r} — 자세한 내용 {path}": "Program error (still running): {exc!r} — details in {path}",
+    "화면 언어": "Display language",
+    "이벤트 로그": "Event log",
+    "자동 스크롤": "Auto-scroll",
+    "지우기": "Clear",
+    "예": "Yes",
+    "아니요": "No",
+    "확인": "OK",
+    # --- ha130tr/gui/logger_window.py ---
+    "HA-130TR 로거 v{ver}": "HA-130TR Logger v{ver}",
+    "프로그램 시작 (v{ver}). 포트를 고르고 [연결] 을 누르세요.": "Program started (v{ver}). Choose a port and press [Connect].",
+    "수신이 멈췄습니다. 다시 연결하세요.": "Reception stopped. Please connect again.",
+    "{port} 를 열 수 없습니다: {e}": "Cannot open {port}: {e}",
+    "Tera Term 등 다른 프로그램이 포트를 쓰고 있으면 먼저 닫아 주세요.": (
+        "If another program (Tera Term etc.) is using the port, close it first."
+    ),
+    "{desc} 연결됨": "{desc} connected",
+    "연결 해제: {port}": "Disconnected: {port}",
+    "연결 안 됨": "Not connected",
+    "연결 끊김 — 다시 연결하는 중…": "Connection lost — reconnecting…",
+    "{sec:.0f}초째 수신 없음": "No data for {sec:.0f} s",
+    "데이터 기다리는 중…": "Waiting for data…",
+    "수신 중 · {hz:.1f} Hz": "Receiving · {hz:.1f} Hz",
+    "수신 중": "Receiving",
+    "기록 시작: {path}": "Recording started: {path}",
+    "기록 종료: {name} — {summary}": "Recording stopped: {name} — {summary}",
+    "포트": "Port",
+    "포트 목록 새로고침": "Refresh port list",
+    "통신 속도": "Baud rate",
+    "장비 F-10 설정과 같게 (기본 9600 bps)": "Same as device setting F-10 (default 9600 bps)",
+    "토크 단위": "Torque unit",
+    "장비 F-13 단위 설정과 같게 고르세요.\n장비는 단위를 보내지 않으므로 CSV 열 이름과 그래프에만 쓰입니다.": (
+        "Choose the same unit as device setting F-13.\n"
+        "The device does not send the unit, so this is only used for the CSV column name and the plot."
+    ),
+    "연결": "Connect",
+    "연결 해제": "Disconnect",
+    "SIM — 가상 장비 (연습용)": "SIM — virtual device (for practice)",
+    "포트 없음 — USB 변환기를 꽂고 ↻": "No ports — plug in the USB adapter and press ↻",
+    "현재 값": "Current values",
+    "토크": "Torque",
+    "회전수": "Speed",
+    "수신 주기": "Receive period",
+    "받은 사이클": "Cycles received",
+    "형식 오류 {n}줄": "{n} bad lines",
+    "장비가 보낸 마지막 값. 2초 넘게 수신이 없으면 회색으로 바뀝니다.": (
+        "The last values sent by the device. They turn grey when nothing is received for more than 2 s."
+    ),
+    "CSV 기록": "CSV recording",
+    "파일 이름 접미사": "File name suffix",
+    "예: 시험1 (비우면 붙이지 않음)": "e.g. test1 (leave empty for none)",
+    "파일 이름 끝에 _접미사 로 붙습니다. Enter = 기록 시작.": "Added to the end of the file name as _suffix. Enter = start recording.",
+    "기록 파일: {name}": "Recording to: {name}",
+    "저장 폴더": "Save folder",
+    "변경…": "Change…",
+    "폴더 열기": "Open folder",
+    "● 기록 시작": "● Start recording",
+    "■ 기록 종료   {t}": "■ Stop recording   {t}",
+    "● 기록 중 · {n:,} 행": "● Recording · {n:,} rows",
+    "대기 중 (수신·그래프는 동작, 저장 안 함)": "Idle (receiving and plotting, not saving)",
+    "장비에 연결하면 기록할 수 있습니다.": "Connect to the device to record.",
+    "마지막 기록": "Last recording",
+    "아직 기록한 파일이 없습니다.": "Nothing recorded yet.",
+    "뷰어로 열기": "Open in viewer",
+    "기록을 마치면 그 파일을 데이터 뷰어로 열 수 있습니다.": "After a recording finishes, you can open the file in the data viewer.",
+    "마지막으로 기록한 파일을 데이터 뷰어로 엽니다: {name}": "Opens the last recorded file in the data viewer: {name}",
+    "표시 구간": "Time window",
+    "일시정지": "Pause",
+    "▶ 실시간": "▶ Live",
+    "확대·이동해서 멈춘 보기를 풀고 최신 데이터를 따라갑니다.\n그래프 위에서 마우스 휠 = 시간축 확대/축소, 끌기 = 시간축 이동.\n축소하거나 오른쪽 끝(최신)이 보이게 두면 계속 실시간으로 따라갑니다.": (
+        "Leaves a zoomed or panned view and follows the newest data again.\n"
+        "Over a plot: mouse wheel = zoom the time axis, drag = pan it.\n"
+        "If you zoom out or keep the right end (newest data) in view, the plot keeps following live data."
+    ),
+    "그래프의 지난 데이터를 지웁니다 (저장한 CSV 는 그대로).": "Clears past data from the plot (saved CSV files are not affected).",
+    "경과 시간 (s) · 빨간 배경 = 기록한 구간": "Elapsed time (s) · red background = recorded",
+    "실시간 · 보기 {w:.3g} s": "Live · view {w:.3g} s",
+    "일시정지 · 보기 {w:.3g} s": "Paused · view {w:.3g} s",
+    "멈춘 구간 · 보기 {w:.3g} s": "Frozen view · {w:.3g} s",
+    "{port} 연결됨": "{port} connected",
+    "{port} 를 열 수 없습니다. 이벤트 로그를 보세요.": "Cannot open {port}. See the event log.",
+    "기록 중입니다.\n기록을 종료(저장)하고 연결을 끊을까요?": "Recording is in progress.\nStop (save) the recording and disconnect?",
+    "기록 시작 실패: {e}": "Could not start recording: {e}",
+    "기록 시작 실패": "Could not start recording",
+    "파일을 만들 수 없습니다.\n{path}\n\n{e}": "Cannot create the file.\n{path}\n\n{e}",
+    "기록 시작: {name}": "Recording started: {name}",
+    "저장 폴더 선택": "Choose save folder",
+    "저장 폴더: {path}": "Save folder: {path}",
+    "데이터 뷰어 프로그램이 없습니다:\n{path}": "The data viewer program was not found:\n{path}",
+    "데이터 뷰어를 실행하지 못했습니다:\n{path}": "Could not start the data viewer:\n{path}",
+    "저장 폴더 {path}": "Save folder {path}",
+    "화면 언어: {name}": "Display language: {name}",
+    "종료": "Quit",
+    "기록 중입니다.\n기록을 종료(저장)하고 프로그램을 닫을까요?": "Recording is in progress.\nStop (save) the recording and close the program?",
+    "포트 {port} 가 목록에 없습니다. 연결하지 않았습니다.": "Port {port} is not in the list. Not connected.",
+    # --- ha130tr/gui/viewer_window.py ---
+    "HA-130TR 데이터 뷰어 v{ver}": "HA-130TR Data Viewer v{ver}",
+    "HA-130TR 데이터 뷰어 v{ver} - {name}": "HA-130TR Data Viewer v{ver} - {name}",
+    "로그 파일": "Log files",
+    "새로고침": "Refresh",
+    "폴더 변경…": "Change folder…",
+    "CSV 폴더 선택": "Choose CSV folder",
+    "크기": "Size",
+    "수정 시각": "Modified",
+    "폴더가 없습니다: {path}": "Folder not found: {path}",
+    "{n}개 파일": "{n} files",
+    "구간 분석": "Range analysis",
+    "파일을 열면 전체 구간이 분석됩니다.": "When a file is opened, the whole file is analysed.",
+    "항목": "Item",
+    "값": "Value",
+    "선택 구간 확대": "Zoom to selection",
+    "선택 구간에 가로축을 맞춥니다 (세로축은 보이는 데이터에 저절로 맞춰짐).": (
+        "Fits the time axis to the selection (the vertical axis fits the visible data automatically)."
+    ),
+    "전체 보기": "Show all",
+    "이전 보기": "Previous view",
+    "[선택 구간 확대] / [전체 보기] 를 누르기 전의 보기로 돌아갑니다.": (
+        "Returns to the view before [Zoom to selection] / [Show all] was pressed."
+    ),
+    "선택 해제": "Clear selection",
+    "이전 선택": "Previous selection",
+    "마지막으로 해제한 선택 구간을 되살립니다.": "Restores the selection that was last cleared.",
+    "분석 결과 복사 (Excel 붙여넣기)": "Copy results (paste into Excel)",
+    "선택 구간 CSV로 저장…": "Save selection as CSV…",
+    "선택 구간(없으면 파일 전체)을 원본과 같은 형식의 CSV 로 저장합니다.": (
+        "Saves the selection (or the whole file if nothing is selected) as a CSV in the original format."
+    ),
+    "• 그래프를 왼쪽 버튼으로 좌우로 끌기 → 구간 선택\n• 선택 영역의 가장자리나 가운데를 끌어 조정\n• 마우스 휠 = 시간축 확대/축소\n• 오른쪽 버튼 끌기 = 시간축 이동": (
+        "• Drag left/right on a plot with the left button → select a range\n"
+        "• Drag the edges or the middle of the selection to adjust it\n"
+        "• Mouse wheel = zoom the time axis\n"
+        "• Right-button drag = pan the time axis"
+    ),
+    "분석 범위: 전체 파일": "Analysed: whole file",
+    "분석 범위: 선택 구간 (그래프의 파란 영역)": "Analysed: selection (blue area in the plot)",
+    "열기…": "Open…",
+    "CSV 파일 열기 (이 창에 끌어다 놓아도 됩니다)": "Open a CSV file (you can also drop it onto this window)",
+    "열린 파일 없음": "No file open",
+    "왼쪽 버튼 끌기 = 구간 선택 · 휠 = 시간축 확대/축소 · 오른쪽 버튼 끌기 = 시간축 이동": (
+        "Left-button drag = select a range · wheel = zoom the time axis · right-button drag = pan"
+    ),
+    "왼쪽 목록에서 파일을 고르거나, CSV 파일을 이 창에 끌어다 놓으세요.": (
+        "Choose a file from the list on the left, or drop a CSV file onto this window."
+    ),
+    "CSV 파일 열기": "Open CSV file",
+    "CSV 파일 (*.csv);;모든 파일 (*)": "CSV files (*.csv);;All files (*)",
+    "불러오는 중… {name}": "Loading… {name}",
+    "불러오기 실패: {name}": "Could not open: {name}",
+    "불러오기 실패": "Could not open the file",
+    "{n:,} 행": "{n:,} rows",
+    "수신 끊김 {n}회": "{n} reception gaps",
+    "읽지 못한 줄 {n}": "{n} unreadable lines",
+    "열림: {path}": "Opened: {path}",
+    "경과 시간 (s) · 시작 {start}": "Elapsed time (s) · start {start}",
+    "선택 구간 확대: {x0:,.3f} ~ {x1:,.3f} s ({n:,} 샘플)": "Zoomed to selection: {x0:,.3f} ~ {x1:,.3f} s ({n:,} samples)",
+    "선택 구간에 데이터가 2개 미만입니다. 더 넓게 끌어서 선택하세요.": (
+        "The selection has fewer than 2 samples. Drag over a wider range."
+    ),
+    "이전 선택 복원: {x0:,.3f} ~ {x1:,.3f} s ({n:,} 샘플)": "Previous selection restored: {x0:,.3f} ~ {x1:,.3f} s ({n:,} samples)",
+    "분석 결과를 클립보드에 복사했습니다 (Excel 에 Ctrl+V).": "Results copied to the clipboard (Ctrl+V in Excel).",
+    "선택 구간 저장": "Save selection",
+    "CSV 파일 (*.csv)": "CSV files (*.csv)",
+    "저장 실패": "Could not save",
+    "저장: {path} ({n:,} 행)": "Saved: {path} ({n:,} rows)",
+}

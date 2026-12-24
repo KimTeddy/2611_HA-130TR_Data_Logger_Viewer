@@ -8,6 +8,9 @@ __pycache__/
 build/
 dist/
 
+# 실행 로그
+logs/
+
 # 로깅 결과 (측정 데이터)
 data/*
 *.csv
