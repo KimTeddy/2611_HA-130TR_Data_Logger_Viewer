@@ -18,6 +18,7 @@ python check_rate.py --raw        # 각 줄의 상대 수신 시각도 출력
 
 옵션: `--port`, `--baud`, `--parity N|E|O`, `--databits 7|8`, `--stopbits 1|2`, `--duration`(초), `--raw`.
 로거와 마찬가지로 다른 프로그램(Tera Term, 로거)이 포트를 쓰고 있으면 열 수 없다.
+포트를 못 열면 로거처럼 다른 포트를 입력받고, exe 를 더블클릭해 실행했으면 끝나기 전에 Enter 를 기다린다.
 
 ## 3. 출력 항목
 

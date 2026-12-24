@@ -17,7 +17,7 @@ ha130tr_logger.py가 만든 CSV를 열어 그래프로 보고, **마우스로 �
 
 ```
 run_viewer.bat                 # 더블클릭 (pythonw, 콘솔 창 없음)
-python data_viewer.py          # 기본 ./data
+python data_viewer.py          # 기본: 이 파일 옆 data (exe 는 exe 옆 data)
 python data_viewer.py D:\logs  # 다른 폴더
 ```
 
@@ -33,7 +33,7 @@ python data_viewer.py D:\logs  # 다른 폴더
 조작: 그래프 위에서 **좌우 드래그 → 구간 선택**(모든 축에 파란 영역 표시) → 즉시 분석.
 툴바의 확대/이동 모드가 켜져 있으면 드래그 선택이 안 된다(matplotlib이 widgetlock을 잡음) — 화면에 안내 문구 있음.
 
-**선택 구간 확대 (`zoom_selection`)**: x축을 선택 구간의 첫/끝 샘플 시각에, 각 축의 y축을 **그 구간 데이터의 최소~최대 + 8% 여백**
+**선택 구간 확대 (`zoom_selection`)**: x축을 선택 구간의 첫/끝 샘플 시각에, 각 축의 y축을 **그 구간 데이터의 최소\~최대 + 8% 여백**
 (값이 일정하면 최소 ±0.1)에 맞춘다. 선택이 없으면(파일 전체 분석 상태) 전체 데이터에 x·y를 맞춘다.
 변경 전후로 `toolbar.push_current()`를 호출해 **툴바 ←/→ 버튼으로 이전/확대 보기를 오갈 수 있다**
 (nav stack이 비어 있으면 먼저 현재 보기를 넣어야 ←가 동작한다 — matplotlib의 press_zoom과 같은 방식).
