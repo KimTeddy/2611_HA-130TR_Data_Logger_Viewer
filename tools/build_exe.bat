@@ -1,7 +1,8 @@
 @echo off
 rem Builds a standalone Windows app folder (no Python needed on the target PC):
-rem   dist\HA130TR\HA130TR-Logger.exe      (logger, console + plot window)
-rem   dist\HA130TR\HA130TR-Viewer.exe      (viewer)
+rem   dist\HA130TR\HA130TR-Logger.exe      (logger window)
+rem   dist\HA130TR\HA130TR-Viewer.exe      (data viewer window)
+rem   dist\HA130TR\HA130TR-LoggerCLI.exe   (console recording, no window)
 rem   dist\HA130TR\HA130TR-CheckRate.exe   (rate check, console)
 rem Uses its own venv (.venv-build) made from python.org Python 3.10+ (py launcher), not Anaconda.
 setlocal
