@@ -1,7 +1,12 @@
 # Python
 .venv/
+.venv-build/
 __pycache__/
 *.pyc
+
+# exe 빌드
+build/
+dist/
 
 # 로깅 결과 (측정 데이터)
 data/*
