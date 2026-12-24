@@ -9,11 +9,11 @@ The exact versions bundled in a release are listed in that release's notes.
 | Component | License | License text | Source |
 |---|---|---|---|
 | Python runtime, including Tcl/Tk (tkinter), OpenSSL, libffi and bzip2 | PSF License Agreement, plus the licenses of those libraries (OpenSSL: Apache-2.0) | `Python.txt` | https://www.python.org/ |
-| zlib (`zlib1.dll`, part of the Python runtime) | zlib License | - | https://zlib.net/ |
+| Software incorporated in the Python runtime: expat, libmpdec, zlib (`zlib1.dll`), Mersenne Twister, SipHash, dtoa and others | MIT, BSD, zlib and similar permissive licenses, as listed in the file | `Python-incorporated.txt` | https://docs.python.org/3.12/license.html |
 | xz / liblzma (built into the Python runtime's `_lzma.pyd`) | Public domain | - | https://tukaani.org/xz/ |
 | Matplotlib, including FreeType, HarfBuzz, Qhull and its bundled STIX, BaKoMa Computer Modern and Last Resort fonts | Matplotlib License (PSF-based), plus the licenses listed in the file | `matplotlib.txt` | https://matplotlib.org/ |
 | DejaVu fonts (bundled with Matplotlib) | Bitstream Vera Fonts license and Arev Fonts license; DejaVu changes are public domain | `DejaVu-fonts.txt` | https://dejavu-fonts.github.io/ |
-| NumPy, including OpenBLAS, LAPACK and the GCC runtime libraries | BSD-3-Clause, plus the licenses of its bundled libraries (GCC runtime: GPL-3.0 with the GCC Runtime Library Exception) | `NumPy.txt` | https://numpy.org/ |
+| NumPy, including OpenBLAS, LAPACK and the GCC runtime libraries | BSD-3-Clause, plus the licenses of its bundled libraries (GCC runtime: GPL-3.0 with the GCC Runtime Library Exception) | `NumPy.txt`, `NumPy-components.txt` (pocketfft, Highway, SVML, x86-simd-sort, libdivide, random generators and others) | https://numpy.org/ |
 | Pillow and the libraries built into it (libjpeg-turbo, libpng, libtiff, libwebp, libavif, OpenJPEG, Little CMS, zlib-ng and others listed in the file) | MIT-CMU, plus the licenses listed in the file | `Pillow.txt` | https://python-pillow.github.io/ |
 | contourpy | BSD-3-Clause | `contourpy.txt` | https://github.com/contourpy/contourpy |
 | cycler | BSD-3-Clause | `cycler.txt` | https://github.com/matplotlib/cycler |
