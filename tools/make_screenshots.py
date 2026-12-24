@@ -214,7 +214,8 @@ def shoot_logger(lang: str, csv_dir: str):
     win.record.set_dir(ctl.record_dir)
     win.last.name.setToolTip("")
     events = [
-        Event(e.seq, e.wall_time, e.level, e.message.replace(csv_dir, EXAMPLE_DATA_DIR).replace("SIM", EXAMPLE_PORT))
+        # 포트 표기("SIM (9600, 8N1)")만 바꾼다 (시작 안내의 "SIM 을 고르세요" 는 그대로)
+        Event(e.seq, e.wall_time, e.level, e.message.replace(csv_dir, EXAMPLE_DATA_DIR).replace(f"{SIM_PORT} (", f"{EXAMPLE_PORT} ("))
         for e in ctl.events.since(0)
     ]
     win.log.text.clear()
