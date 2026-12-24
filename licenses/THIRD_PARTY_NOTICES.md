@@ -8,24 +8,25 @@ The exact versions bundled in a release are listed in that release's notes.
 
 | Component | License | License text | Source |
 |---|---|---|---|
-| Python runtime, including Tcl/Tk (tkinter), OpenSSL, libffi and bzip2 | PSF License Agreement, plus the licenses of those libraries (OpenSSL: Apache-2.0) | `Python.txt` | https://www.python.org/ |
-| Software incorporated in the Python runtime: expat, libmpdec, zlib (`zlib1.dll`), Mersenne Twister, SipHash, dtoa and others | MIT, BSD, zlib and similar permissive licenses, as listed in the file | `Python-incorporated.txt` | https://docs.python.org/3.12/license.html |
+| Python runtime, including OpenSSL, libffi and bzip2 | PSF License Agreement, plus the licenses of those libraries (OpenSSL: Apache-2.0) | `Python.txt` | https://www.python.org/ |
+| Software incorporated in the Python runtime: expat, libmpdec, zlib, Mersenne Twister, SipHash, dtoa and others | MIT, BSD, zlib and similar permissive licenses, as listed in the file | `Python-incorporated.txt` | https://docs.python.org/3.12/license.html |
 | xz / liblzma (built into the Python runtime's `_lzma.pyd`) | Public domain | - | https://tukaani.org/xz/ |
-| Matplotlib, including FreeType, HarfBuzz, Qhull and its bundled STIX, BaKoMa Computer Modern and Last Resort fonts | Matplotlib License (PSF-based), plus the licenses listed in the file | `matplotlib.txt` | https://matplotlib.org/ |
-| DejaVu fonts (bundled with Matplotlib) | Bitstream Vera Fonts license and Arev Fonts license; DejaVu changes are public domain | `DejaVu-fonts.txt` | https://dejavu-fonts.github.io/ |
+| Qt 6 (Core, Gui, Widgets, Svg, OpenGL, OpenGLWidgets, Network, Test and plugins) | LGPL-3.0-only | `LGPL-3.0.txt`, `GPL-3.0.txt` | https://download.qt.io/official_releases/qt/ |
+| Qt for Python (PySide6, Shiboken6) | LGPL-3.0-only | `LGPL-3.0.txt`, `GPL-3.0.txt` | https://download.qt.io/official_releases/QtForPython/ |
+| pyqtgraph | MIT | `pyqtgraph.txt` | https://github.com/pyqtgraph/pyqtgraph |
+| colorama (used by pyqtgraph) | BSD-3-Clause | `colorama.txt` | https://github.com/tartley/colorama |
 | NumPy, including OpenBLAS, LAPACK and the GCC runtime libraries | BSD-3-Clause, plus the licenses of its bundled libraries (GCC runtime: GPL-3.0 with the GCC Runtime Library Exception) | `NumPy.txt`, `NumPy-components.txt` (pocketfft, Highway, SVML, x86-simd-sort, libdivide, random generators and others) | https://numpy.org/ |
-| Pillow and the libraries built into it (libjpeg-turbo, libpng, libtiff, libwebp, libavif, OpenJPEG, Little CMS, zlib-ng and others listed in the file) | MIT-CMU, plus the licenses listed in the file | `Pillow.txt` | https://python-pillow.github.io/ |
-| contourpy | BSD-3-Clause | `contourpy.txt` | https://github.com/contourpy/contourpy |
-| cycler | BSD-3-Clause | `cycler.txt` | https://github.com/matplotlib/cycler |
-| fontTools | MIT, plus the licenses listed in the file | `fonttools.txt` | https://github.com/fonttools/fonttools |
-| kiwisolver | BSD-3-Clause | `kiwisolver.txt` | https://github.com/nucleic/kiwi |
-| packaging | Apache-2.0 or BSD-2-Clause | `packaging.txt` | https://github.com/pypa/packaging |
-| pyparsing | MIT | `pyparsing.txt` | https://github.com/pyparsing/pyparsing |
-| python-dateutil | Apache-2.0 and BSD-3-Clause | `python-dateutil.txt` | https://github.com/dateutil/dateutil |
-| tzdata | Apache-2.0 (the time zone data itself is public domain) | `tzdata.txt` | https://github.com/python/tzdata |
 | pySerial | BSD-3-Clause | `pyserial.txt` | https://github.com/pyserial/pyserial |
 | PyInstaller bootloader (the start-up code inside each `.exe`) | GPL-2.0 with the bootloader exception, which allows distributing the bundled program under any license | `PyInstaller.txt` | https://pyinstaller.org/ |
-| Microsoft Visual C++ runtime (`VCRUNTIME140*.dll`, `msvcp140*.dll`) | Microsoft Visual C++ Redistributable license (see "Additional Conditions for this Windows binary build" in `Python.txt`) | - | https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist |
+| Microsoft Visual C++ runtime (`VCRUNTIME140*.dll`, `MSVCP140*.dll`) | Microsoft Visual C++ Redistributable license (see "Additional Conditions for this Windows binary build" in `Python.txt`) | - | https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist |
+
+## Qt and Qt for Python (LGPL-3.0)
+
+- This program uses Qt and Qt for Python under the GNU Lesser General Public License version 3 (`LGPL-3.0.txt`, which builds on `GPL-3.0.txt`).
+- They are used unmodified and linked dynamically: the Qt and PySide6 libraries are separate files in the `_internal\PySide6` and `_internal\shiboken6` folders of the release, and you may replace them with your own builds of the same version.
+- Their corresponding source code is available from the Qt Project download server linked in the table above.
+- Qt itself contains third-party components (for example FreeType, HarfBuzz, libpng, libjpeg-turbo, libtiff, libwebp, zlib, PCRE2 and md4c). Their licenses are listed at https://doc.qt.io/qt-6/licenses-used-in-qt.html.
+- Qt modules that are available only under the GPL (such as Qt Virtual Keyboard) are not included in the release.
 
 ## Acknowledgments
 
@@ -36,5 +37,4 @@ Some of the bundled libraries ask for these statements in the documentation of p
 
 ## Not included
 
-- No GPL-only or LGPL libraries are bundled. Pillow's optional libimagequant (GPL), FriBiDi (LGPL) and libraqm are not part of this release.
 - No documents or software from the manufacturer of the HA-130TR are included. This is an unofficial tool.
