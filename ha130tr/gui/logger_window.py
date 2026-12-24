@@ -177,6 +177,8 @@ class LoggerController(QObject):
         if rx.cycles == rx.cycles_at_connect:
             return "yellow", tr("데이터 기다리는 중…")
         p = rx.period_ms()
+        if self.port is not None and self.port.port.upper() == SIM_PORT:  # 가짜 데이터를 실제로 착각하지 않게
+            return "green", tr("가상 장비 · 수신 중 · {hz:.1f} Hz", hz=1000.0 / p) if p else tr("가상 장비 · 수신 중")
         return "green", tr("수신 중 · {hz:.1f} Hz", hz=1000.0 / p) if p else tr("수신 중")
 
     # ------------------------------------------------------------ 기록
@@ -222,9 +224,8 @@ class ConnectionBar(QWidget):
     connectRequested = Signal(object)  # PortSettings
     disconnectRequested = Signal()
 
-    def __init__(self, show_sim: bool = False, parent=None):
+    def __init__(self, parent=None):
         super().__init__(parent)
-        self.show_sim = show_sim
         # 장비는 8N1 고정이라 화면에는 두지 않고 명령줄 옵션(--parity 등)으로만 바꾼다
         self.parity, self.databits, self.stopbits = "N", 8, 1
         lay = QHBoxLayout(self)
@@ -233,6 +234,7 @@ class ConnectionBar(QWidget):
         lay.addWidget(QLabel(tr("포트")))
         self.port = QComboBox()
         self.port.setMinimumWidth(250)
+        self.port.setToolTip(tr("USB-시리얼 변환기의 COM 포트. 목록 맨 끝의 SIM 은 가상 장비입니다 (장비 없이 연습·시험)."))
         lay.addWidget(self.port)
         self.refresh = QToolButton()
         self.refresh.setText("↻")
@@ -281,10 +283,9 @@ class ConnectionBar(QWidget):
         self.port.clear()
         for dev, desc in list_ports():
             self.port.addItem(f"{dev} — {desc}" if desc else dev, dev)
-        if self.show_sim:
-            self.port.addItem(tr("SIM — 가상 장비 (연습용)"), SIM_PORT)
-        if self.port.count() == 0:
+        if self.port.count() == 0:  # 실제 포트가 없을 때 가상 장비가 첫 항목(기본 선택)이 되지 않게
             self.port.addItem(tr("포트 없음 — USB 변환기를 꽂고 ↻"), None)
+        self.port.addItem(tr("SIM — 가상 장비 (장비 없이 연습)"), SIM_PORT)
         if cur is not None:
             self.select_port(cur)
 
@@ -730,18 +731,17 @@ class LoggerWindow(QMainWindow):
     LOG_HEIGHT = 170  # 오른쪽 아래 이벤트 로그 기본 높이
     LEFT_MIN_W = 360  # 왼쪽 칸 최소 폭
 
-    def __init__(self, ctl: LoggerController, show_sim: bool = False, window_s: float = 30, restore: bool = True):
+    def __init__(self, ctl: LoggerController, window_s: float = 30, restore: bool = True):
         """restore=False: 설정을 읽지 않음 (언어 변경 시 이전 창에서 상태를 넘겨받음)."""
         super().__init__()
         self.ctl = ctl
-        self.show_sim = show_sim
         self.settings = app_settings()
         self.persist_settings = True  # 동작 확인용 실행(--quit-after)에서는 False
         self._replaced = False  # 언어 변경으로 새 창에 자리를 넘겼음
         self.setWindowTitle(tr("HA-130TR 로거 v{ver}", ver=__version__))
 
         # 상단 바: 연결 | 언어
-        self.conn = ConnectionBar(show_sim)
+        self.conn = ConnectionBar()
         self.conn.unit.setCurrentIndex(max(0, self.conn.unit.findData(ctl.unit)))
         self.lang_box = LanguageBox()
         top = QWidget()
@@ -929,7 +929,7 @@ class LoggerWindow(QMainWindow):
 
     def _rebuild(self) -> None:
         """현재 언어로 창을 새로 만들고 상태를 넘긴다. 장비 연결과 기록은 LoggerController 에 있으므로 끊기지 않는다."""
-        new = LoggerWindow(self.ctl, self.show_sim, self.plot.window_s(), restore=False)
+        new = LoggerWindow(self.ctl, self.plot.window_s(), restore=False)
         new.persist_settings = self.persist_settings
         new._take_state_from(self)
         new.show()
@@ -1048,7 +1048,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--outdir", help="저장 폴더 (기본: 마지막으로 고른 폴더, 처음에는 프로그램 옆 data)")
     ap.add_argument("--suffix", help="파일 이름 접미사 입력 칸 초기값")
     ap.add_argument("--window", type=float, help="그래프 표시 구간 초기값 (초, 기본 30)")
-    ap.add_argument("--sim", action="store_true", help="가상 장비(SIM)로 연결 (장비 없이 연습)")
+    ap.add_argument("--sim", action="store_true", help="가상 장비(SIM)로 바로 연결 (장비 없이 연습). SIM 은 포트 목록 맨 끝에 항상 있음")
     ap.add_argument("--no-plot", action="store_true", help="창 없이 바로 기록 (콘솔 기록 모드, Ctrl+C 로 종료)")
     ap.add_argument("--list", action="store_true", help="사용 가능한 시리얼 포트 출력")
     ap.add_argument("--raw", action="store_true", help="원본 수신 줄 출력 (콘솔 기록 모드)")
@@ -1074,13 +1074,13 @@ def main(argv=None) -> int:
 
     ctl = LoggerController(unit, outdir)
     install_excepthook(log, ctl.events, log_path)
-    win = LoggerWindow(ctl, show_sim=args.sim, window_s=window_s)
+    win = LoggerWindow(ctl, window_s=window_s)
     win.conn.parity, win.conn.databits, win.conn.stopbits = args.parity, args.databits, args.stopbits
     if args.suffix is not None:
         win.record.suffix.setText(args.suffix)
     if args.baud:
         win.conn.baud.setCurrentIndex(win.conn.baud.findData(args.baud))
-    ctl.events.info(tr("프로그램 시작 (v{ver}). 포트를 고르고 [연결] 을 누르세요.", ver=__version__))
+    ctl.events.info(tr("프로그램 시작 (v{ver}). 포트를 고르고 [연결] 을 누르세요. 장비 없이 연습하려면 SIM 을 고르세요.", ver=__version__))
     if args.quit_after > 0:
         win.persist_settings = False  # 시험 실행이 사용자 설정을 덮어쓰지 않도록
     win.show()

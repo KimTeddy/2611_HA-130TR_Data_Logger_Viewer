@@ -74,7 +74,7 @@ EN: dict[str, str] = {
     "확인": "OK",
     # --- ha130tr/gui/logger_window.py ---
     "HA-130TR 로거 v{ver}": "HA-130TR Logger v{ver}",
-    "프로그램 시작 (v{ver}). 포트를 고르고 [연결] 을 누르세요.": "Program started (v{ver}). Choose a port and press [Connect].",
+    "프로그램 시작 (v{ver}). 포트를 고르고 [연결] 을 누르세요. 장비 없이 연습하려면 SIM 을 고르세요.": "Program started (v{ver}). Choose a port and press [Connect]. To practice without the device, choose SIM.",
     "수신이 멈췄습니다. 다시 연결하세요.": "Reception stopped. Please connect again.",
     "{port} 를 열 수 없습니다: {e}": "Cannot open {port}: {e}",
     "Tera Term 등 다른 프로그램이 포트를 쓰고 있으면 먼저 닫아 주세요.": (
@@ -87,6 +87,8 @@ EN: dict[str, str] = {
     "{sec:.0f}초째 수신 없음": "No data for {sec:.0f} s",
     "데이터 기다리는 중…": "Waiting for data…",
     "수신 중 · {hz:.1f} Hz": "Receiving · {hz:.1f} Hz",
+    "가상 장비 · 수신 중 · {hz:.1f} Hz": "Virtual device · receiving · {hz:.1f} Hz",
+    "가상 장비 · 수신 중": "Virtual device · receiving",
     "수신 중": "Receiving",
     "기록 시작: {path}": "Recording started: {path}",
     "기록 종료: {name} — {summary}": "Recording stopped: {name} — {summary}",
@@ -101,7 +103,8 @@ EN: dict[str, str] = {
     ),
     "연결": "Connect",
     "연결 해제": "Disconnect",
-    "SIM — 가상 장비 (연습용)": "SIM — virtual device (for practice)",
+    "SIM — 가상 장비 (장비 없이 연습)": "SIM — virtual device (practice without the device)",
+    "USB-시리얼 변환기의 COM 포트. 목록 맨 끝의 SIM 은 가상 장비입니다 (장비 없이 연습·시험).": "COM port of the USB-serial adapter. SIM at the end of the list is a virtual device (practice and testing without the device).",
     "포트 없음 — USB 변환기를 꽂고 ↻": "No ports — plug in the USB adapter and press ↻",
     "현재 값": "Current values",
     "토크": "Torque",

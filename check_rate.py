@@ -47,6 +47,7 @@ def summarize(name, times):
 def main():
     ap = argparse.ArgumentParser(prog=os.path.splitext(os.path.basename(sys.argv[0]))[0], description="HA-130TR 수신 주기 측정")
     ap.add_argument("--port", default="COM4")
+    ap.add_argument("--sim", action="store_true", help="가상 장비(SIM)로 측정 (장비 없이 시험, --port SIM 과 같음)")
     ap.add_argument("--baud", type=int, default=9600)
     ap.add_argument("--parity", choices=PARITY.keys(), default="N")
     ap.add_argument("--databits", type=int, choices=[7, 8], default=8)
@@ -56,9 +57,16 @@ def main():
     ap.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     args = ap.parse_args()
     safe_console_output()
+    if args.sim:
+        args.port = "SIM"
 
     while True:
         try:
+            if args.port.upper() == "SIM":  # 가상 장비 (ha130tr/sim.py)
+                from ha130tr.sim import SimSerial
+
+                ser = SimSerial()
+                break
             ser = serial.Serial(args.port, args.baud, bytesize=args.databits,
                                 parity=PARITY[args.parity],
                                 stopbits=serial.STOPBITS_TWO if args.stopbits == 2 else serial.STOPBITS_ONE,

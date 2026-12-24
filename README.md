@@ -23,7 +23,7 @@
   - 연결, 기록, 수신 없음 같은 일은 이벤트 로그에 시각과 함께 남습니다.
 - **뷰어**: 구간의 평균, 표준편차, 최소·최대, 피크-피크, RMS, 변화량, 샘플링 주기를 계산합니다. 선택 구간 확대, 결과 복사(Excel에 바로 붙여넣기), 선택 구간 CSV 저장을 지원합니다.
 - **화면 언어**: 한국어 / English. 바꿔도 연결과 기록이 끊기지 않습니다.
-- **가상 장비**: `--sim` 으로 실행하면 장비 없이 연습할 수 있습니다.
+- **가상 장비**: 포트 목록 맨 끝의 `SIM` 을 고르면 장비 없이 연습·시험할 수 있습니다. 연결하면 상태 글에 "가상 장비" 가 붙어 실제 장비와 헷갈리지 않습니다.
 
 ## 빠른 시작
 
@@ -41,7 +41,7 @@
 
 #### 알아 두면 좋은 것
 
-- **장비 없이 연습**: `HA130TR-Logger.exe --sim` 으로 실행하면 포트 목록 끝에 `SIM` (가상 장비)이 나옵니다.
+- **장비 없이 연습**: 포트 목록 맨 끝의 `SIM` (가상 장비)을 고르고 [연결] 합니다. `HA130TR-Logger.exe --sim` 은 시작하면서 바로 연결합니다. `HA130TR-LoggerCLI.exe` 와 `HA130TR-CheckRate.exe` 도 `--sim` 을 받습니다.
 - **옵션**: 명령 프롬프트에서 실행하거나(예: `HA130TR-Logger.exe --port COM5 --unit N`) 바로 가기의 대상 끝에 붙입니다. `--port` 를 주면 시작하면서 그 포트에 연결합니다. 전체 옵션은 [로거 문서](docs/ha130tr_logger.md#3-실행) 에 있습니다.
 - **콘솔 기록 모드**: `HA130TR-LoggerCLI.exe` 는 창 없이 바로 기록합니다. 기본 포트는 `COM4` 이고, 열 수 없으면 다른 포트를 물어봅니다 (`COM5` 또는 `5` 입력).
 - **저장 위치**: CSV 는 exe 옆의 `data\` 에 저장되고(로거에서 바꿀 수 있음), 뷰어도 이 폴더를 엽니다. 예제 데이터가 미리 들어 있습니다.
@@ -55,8 +55,8 @@ Python 3.10 이상(python.org) 또는 [uv](https://docs.astral.sh/uv/) 가 필�
 | 실행 | 명령 |
 |---|---|
 | 로거 | `run_logger.bat` 더블클릭 또는 `python ha130tr_logger.py` |
-| 로거 (가상 장비) | `run_logger.bat --sim` |
-| 콘솔 기록 모드 | `run_logger.bat --no-plot --port COM4 --suffix A` |
+| 로거 (가상 장비로 바로 연결) | `run_logger.bat --sim` |
+| 콘솔 기록 모드 | `run_logger.bat --no-plot --port COM4 --suffix A` (가상 장비는 `--sim`) |
 | 뷰어 | `run_viewer.bat` 더블클릭 또는 `python data_viewer.py` |
 | 포트 목록 | `python ha130tr_logger.py --list` |
 | 주기 측정 | `python check_rate.py --port COM4 --duration 10` |
@@ -71,10 +71,10 @@ Python 3.10 이상(python.org) 또는 [uv](https://docs.astral.sh/uv/) 가 필�
 
 | 번호 | 영역 | 설명 |
 |---|---|---|
-| ① | 포트 | USB-시리얼 변환기의 COM 포트. ↻ 로 목록을 새로 읽습니다. `--sim` 으로 실행하면 목록 끝에 `SIM` (가상 장비) |
+| ① | 포트 | USB-시리얼 변환기의 COM 포트. ↻ 로 목록을 새로 읽습니다. 목록 맨 끝의 **`SIM`** 은 가상 장비입니다 (장비 없이 연습·시험) |
 | ② | 통신 속도 · 토크 단위 | 통신 속도는 장비 F-10 설정과 같게(기본 9600 bps). 단위는 장비 F-13 설정과 같게 고릅니다. 장비는 단위를 보내지 않으므로 CSV 열 이름과 그래프에만 쓰입니다 |
 | ③ | 연결 / 연결 해제 | 기록 중에 연결을 끊으려 하면 기록을 저장하고 끊을지 묻습니다 |
-| ④ | 연결 상태 | 초록 = 수신 중(수신 주파수), 노랑 = 데이터 기다리는 중 또는 2초 넘게 수신 없음, 빨강 = 연결 끊김(1초마다 다시 연결), 회색 = 연결 안 됨 |
+| ④ | 연결 상태 | 초록 = 수신 중(수신 주파수, 가상 장비면 "가상 장비" 표시), 노랑 = 데이터 기다리는 중 또는 2초 넘게 수신 없음, 빨강 = 연결 끊김(1초마다 다시 연결), 회색 = 연결 안 됨 |
 | ⑤ | 화면 언어 | 한국어 / English. 로거와 뷰어가 같은 설정을 씁니다 |
 | ⑥ | 현재 값 | 토크, 회전수, 수신 주기(최근 평균), 받은 사이클 수 |
 | ⑦ | CSV 기록 | 파일 이름 접미사(입력 칸에서 Enter = 기록 시작), 저장될 파일 이름, 저장 폴더 [변경…] [폴더 열기], **[● 기록 시작] / [■ 기록 종료]** 버튼(기록 중에는 경과 시간), 기록한 행 수. 단축키 **F5 = 기록 시작, F6 = 기록 종료** (창 안 어디서나, 같은 키를 두 번 눌러도 반대로 바뀌지 않음) |
@@ -166,7 +166,7 @@ A Windows toolkit for the HAIAM **HA-130TR** torque/RPM indicator. It plots the 
   - Events such as connecting, recording and missing data go to the event log with a timestamp.
 - **Viewer**: computes mean, std dev, min/max, peak-to-peak, RMS, change and sampling rate for the selected range. Supports zoom to selection, copy results (pastes straight into Excel) and saving the selection as CSV.
 - **Display language**: 한국어 / English. Switching keeps the connection and the recording going.
-- **Virtual device**: run with `--sim` to practice without the device.
+- **Virtual device**: choose `SIM` at the end of the port list to practice and test without the device. Once connected, the status text says "Virtual device" so it can't be mistaken for the real one.
 
 ## Quick start
 
@@ -184,7 +184,7 @@ If a "Windows protected your PC" dialog appears, click **More info → Run anywa
 
 #### Good to know
 
-- **Practice without the device**: run `HA130TR-Logger.exe --sim`. `SIM` (virtual device) appears at the end of the port list.
+- **Practice without the device**: choose `SIM` (virtual device) at the end of the port list and click [Connect]. `HA130TR-Logger.exe --sim` connects to it at startup. `HA130TR-LoggerCLI.exe` and `HA130TR-CheckRate.exe` also take `--sim`.
 - **Options**: run the exe from a command prompt (for example `HA130TR-Logger.exe --port COM5 --unit N`) or add them to the end of a shortcut's target. With `--port`, the logger connects to that port at startup. All options are listed in the [logger doc](docs/ha130tr_logger.md#3-실행) (Korean).
 - **Console recording**: `HA130TR-LoggerCLI.exe` records right away without a window. It uses `COM4` by default; if that can't be opened, it asks for another port (type `COM5` or just `5`).
 - **Where files go**: CSV files are saved in `data\` next to the exe (you can change it in the logger), and the viewer opens that folder. The sample data is already there.
@@ -198,8 +198,8 @@ The first time you run `run_logger.bat` or `run_viewer.bat`, it creates `.venv` 
 | Run | Command |
 |---|---|
 | Logger | double-click `run_logger.bat`, or `python ha130tr_logger.py` |
-| Logger (virtual device) | `run_logger.bat --sim` |
-| Console recording | `run_logger.bat --no-plot --port COM4 --suffix A` |
+| Logger (connect to the virtual device at once) | `run_logger.bat --sim` |
+| Console recording | `run_logger.bat --no-plot --port COM4 --suffix A` (`--sim` for the virtual device) |
 | Viewer | double-click `run_viewer.bat`, or `python data_viewer.py` |
 | List ports | `python ha130tr_logger.py --list` |
 | Rate check | `python check_rate.py --port COM4 --duration 10` |
@@ -214,10 +214,10 @@ The first time you run `run_logger.bat` or `run_viewer.bat`, it creates `.venv` 
 
 | No. | Area | Description |
 |---|---|---|
-| ① | Port | COM port of the USB-serial adapter. ↻ reads the list again. With `--sim`, `SIM` (virtual device) is at the end of the list |
+| ① | Port | COM port of the USB-serial adapter. ↻ reads the list again. **`SIM`** at the end of the list is a virtual device (practice and testing without the device) |
 | ② | Baud rate · Torque unit | Set the baud rate to match the device's F-10 setting (default 9600 bps). Choose the unit that matches its F-13 setting. The device does not send units, so it is used only for the CSV column name and the plot |
 | ③ | Connect / Disconnect | If you disconnect while recording, it asks whether to save the recording and disconnect |
-| ④ | Link state | Green = receiving (receive rate), yellow = waiting for data or nothing received for over 2 s, red = link lost (reconnects every second), gray = not connected |
+| ④ | Link state | Green = receiving (receive rate; "Virtual device" when connected to SIM), yellow = waiting for data or nothing received for over 2 s, red = link lost (reconnects every second), gray = not connected |
 | ⑤ | Display language | 한국어 / English. The logger and the viewer share this setting |
 | ⑥ | Current values | Torque, speed, receive period (recent mean), cycles received |
 | ⑦ | CSV recording | File name suffix (Enter in the box = start recording), the file name to be used, save folder [Change…] [Open folder], the **[● Start recording] / [■ Stop recording]** button (shows the elapsed time while recording), rows recorded. Shortcuts **F5 = start recording, F6 = stop recording** (anywhere in the window; pressing the same key twice never does the opposite) |

@@ -183,7 +183,7 @@ def shoot_logger(lang: str, csv_dir: str):
 
     set_language(lang)
     ctl = lw.LoggerController("kgf", csv_dir)
-    win = lw.LoggerWindow(ctl, show_sim=True, window_s=30, restore=False)
+    win = lw.LoggerWindow(ctl, window_s=30, restore=False)
     win.persist_settings = False  # 닫을 때 설정을 쓰지 않음
     win.setAttribute(Qt.WA_DontShowOnScreen, True)
     win.resize(WIN_W, WIN_H)
@@ -191,7 +191,7 @@ def shoot_logger(lang: str, csv_dir: str):
     win.splitter.setSizes([left_w, WIN_W - left_w])
     win.right_splitter.setSizes([WIN_H - LOG_H, LOG_H])
     win.show()
-    ctl.events.info(tr("프로그램 시작 (v{ver}). 포트를 고르고 [연결] 을 누르세요.", ver=lw.__version__))
+    ctl.events.info(tr("프로그램 시작 (v{ver}). 포트를 고르고 [연결] 을 누르세요. 장비 없이 연습하려면 SIM 을 고르세요.", ver=lw.__version__))
 
     c = win.conn
     c.select_port(SIM_PORT)

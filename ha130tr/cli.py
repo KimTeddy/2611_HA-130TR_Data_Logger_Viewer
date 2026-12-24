@@ -17,13 +17,14 @@ from . import DEFAULT_DATA_DIR, __version__
 from .console import ask_port, safe_console_output
 from .events import EventLog
 from .i18n import set_language, tr
-from .receiver import BAUDS, PARITY, UNITS, PortSettings, Receiver, list_ports, read_loop
+from .receiver import BAUDS, PARITY, SIM_PORT, UNITS, PortSettings, Receiver, list_ports, read_loop
 from .recorder import Recorder, summary_lines, unique_path, value_columns
 
 
 def build_parser(prog: str | None = None) -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog=prog, description="HA-130TR 시리얼 데이터 CSV 로거 (콘솔 기록 모드)")
     ap.add_argument("--port", default="COM4")
+    ap.add_argument("--sim", action="store_true", help="가상 장비(SIM)에서 기록 (장비 없이 시험, --port SIM 과 같음)")
     ap.add_argument("--baud", type=int, choices=BAUDS, default=9600, help="장비 F-10 설정과 같게 (기본 9600)")
     ap.add_argument("--parity", choices=PARITY.keys(), default="N")
     ap.add_argument("--databits", type=int, choices=[7, 8], default=8)
@@ -50,7 +51,7 @@ def main(argv=None, prog: str | None = None) -> int:
         return 0
 
     # 시작할 때 포트를 못 열면 다른 포트를 물어보고, 입력이 없으면 끝낸다 (설정 오류일 가능성이 높음)
-    ps = PortSettings(args.port, args.baud, args.parity, args.databits, args.stopbits)
+    ps = PortSettings(SIM_PORT if args.sim else args.port, args.baud, args.parity, args.databits, args.stopbits)
     while True:
         try:
             ser = ps.open()

@@ -46,8 +46,9 @@ USB-시리얼 변환기(이 PC에서는 **COM4**)로 받아서
 run_logger.bat                                     # 더블클릭 (처음 한 번 .venv 를 만들고 패키지 설치)
 python ha130tr_logger.py                           # 창: 포트를 고르고 [연결]
 python ha130tr_logger.py --port COM4               # 시작하면서 COM4 에 연결
-python ha130tr_logger.py --sim                     # 가상 장비(SIM)로 연습 (장비 없이)
+python ha130tr_logger.py --sim                     # 가상 장비(SIM)로 바로 연결 (장비 없이 연습)
 python ha130tr_logger.py --no-plot --suffix A      # 창 없이 바로 기록, Ctrl+C로 저장 후 종료
+python ha130tr_logger.py --no-plot --sim           # 콘솔 기록 모드를 가상 장비로
 python ha130tr_logger.py --list                    # 포트 목록
 ```
 
@@ -64,7 +65,7 @@ LoggerCLI 를 쓰라는 안내 창만 띄우고 끝낸다(`ha130tr_logger.py`).
 | `--outdir` | 저장 폴더 (기본: 창은 마지막으로 고른 폴더, 처음에는 프로그램 옆 `data`. exe 로 실행하면 exe 옆 `data`) |
 | `--suffix 텍스트` | 창: 접미사 입력 칸 초기값. 콘솔: 그대로 파일명에 사용 |
 | `--window 30` | 그래프 표시 구간 초기값(초, 5\~600) |
-| `--sim` | 포트 목록 끝에 `SIM`(가상 장비)을 넣고 바로 연결 |
+| `--sim` | 창: 가상 장비(SIM)에 바로 연결. SIM 은 이 옵션 없이도 포트 목록 맨 끝에 항상 있다. 콘솔: SIM 에서 기록(`--port SIM` 과 같음) |
 | `--lang ko\|en` | 화면 언어 (기본: 마지막으로 고른 언어, 처음에는 한국어) |
 | `--no-plot` | 콘솔 기록 모드: 창 없이 **시작하자마자 기록**(파일 1개), Ctrl+C로 저장 후 종료 |
 | `--raw` | 콘솔 기록 모드: 수신 원본 줄도 출력 |
@@ -93,7 +94,10 @@ LoggerCLI 를 쓰라는 안내 창만 띄우고 끝낸다(`ha130tr_logger.py`).
   빨강 = 포트 오류로 끊김(1초마다 다시 연결 시도), 회색 = 연결 안 됨.
 - 현재 값은 2초 넘게 수신이 없으면 회색으로 바뀐다. 형식이 맞지 않는 줄이 있으면 받은 사이클 옆에 `형식 오류 N줄`.
 - **[뷰어로 열기]**: exe 로 실행 중이면 옆의 `HA130TR-Viewer.exe <파일>`, 아니면 `pythonw data_viewer.py <파일>`을 따로 띄운다(`viewer_command`).
-- 창 크기·나눔 위치, 마지막 포트(SIM 제외)·속도·단위·접미사·표시 구간·저장 폴더는 종료할 때 저장한다(7장 설정).
+- **가상 장비(SIM)**: ENCoS 도구처럼 포트 목록 맨 끝에 항상 둔다. 실제 포트가 없으면 "포트 없음 — USB 변환기를 꽂고 ↻" 안내가
+  첫 항목(기본 선택)이 되고 SIM 은 그 다음 — 가상 장비에 모르고 연결해 가짜 데이터를 기록하지 않게.
+  같은 이유로 SIM 에 연결하면 상태 글이 "가상 장비 · 수신 중 · 15.2 Hz" 가 된다. CSV 자체에는 표시가 없다.
+- 창 크기·나눔 위치, 마지막 포트(SIM 제외)·속도·단위·접미사·표시 구간·저장 폴더는 종료할 때 저장한다(6장 설정).
 
 ## 4. 출력 CSV
 
@@ -248,7 +252,7 @@ LoggerWindow (QMainWindow)    # 50 ms 타이머(_tick)로 화면 갱신
   `unique_path` 중복 시 `(2)`, `(3)`, `Recorder`: 대기 중 write 무시 / 시작 전 사이클 무시 / 끊김 통계 / 두 번째 기록의 첫 Interval 빈칸 /
   기존 파일 덮어쓰기 거부(`FileExistsError`), 기록 중 `start` 거부(`RuntimeError`).
 - **가상 장비**: `PortSettings("SIM", ...).open()`은 `SimSerial`을 돌려준다. 66 ms 주기로 `S1`/`S2` 줄을 33 ms 간격으로 만들고
-  값은 40초 주기로 바뀌는 RPM과 그에 따른 토크 + 잡음. 콘솔 모드 `--port SIM`, 창 모드 `--sim` 으로 장비 없이 전체 흐름을 돌릴 수 있다.
+  값은 40초 주기로 바뀌는 RPM과 그에 따른 토크 + 잡음. 창은 목록의 SIM 또는 `--sim`, 콘솔 기록 모드와 `check_rate.py` 는 `--sim`(= `--port SIM`)으로 장비 없이 전체 흐름을 돌릴 수 있다.
   실측: 3초 기록 → 44행, 평균 66.0 ms.
 - **창 테스트**: `QT_QPA_PLATFORM=offscreen` 으로 화면에 띄우지 않고, 테스트 스크립트 안에서 `LoggerController`와 `LoggerWindow`를 직접 만들어
   `conn.select_port("SIM")` → `conn._toggle()`(연결) → `toggle_recording()` → `QApplication.processEvents()` 루프 → `toggle_recording()` →

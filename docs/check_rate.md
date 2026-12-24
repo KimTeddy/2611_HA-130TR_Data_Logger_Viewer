@@ -17,7 +17,8 @@ python check_rate.py --raw        # 각 줄의 상대 수신 시각도 출력
 HA130TR-CheckRate.exe --port COM4 # 배포판 (더블클릭하면 기본값 COM4, 10초)
 ```
 
-옵션: `--port`, `--baud`, `--parity N|E|O`, `--databits 7|8`, `--stopbits 1|2`, `--duration`(초), `--raw`, `--version`.
+옵션: `--port`, `--sim`(가상 장비, `--port SIM` 과 같음), `--baud`, `--parity N|E|O`, `--databits 7|8`, `--stopbits 1|2`, `--duration`(초), `--raw`, `--version`.
+가상 장비로 재면 S1/S2 모두 66.0 ms(15.15 Hz) 근처가 나온다(USB 변환기가 없어 64/80 ms 로 흔들리지 않음) — 도구 자체 점검용.
 로거와 마찬가지로 다른 프로그램(Tera Term, 로거)이 포트를 쓰고 있으면 열 수 없다.
 포트를 못 열면 로거처럼 다른 포트를 입력받고, exe 를 더블클릭해 실행했으면 끝나기 전에 Enter 를 기다린다.
 
