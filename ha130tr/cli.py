@@ -17,7 +17,7 @@ from . import DEFAULT_DATA_DIR, __version__
 from .console import ask_port, safe_console_output
 from .events import EventLog
 from .i18n import set_language, tr
-from .receiver import BAUDS, PARITY, SIM_PORT, UNITS, PortSettings, Receiver, list_ports, read_loop
+from .receiver import BAUDS, DEFAULT_UNIT, PARITY, SIM_PORT, UNITS, PortSettings, Receiver, list_ports, read_loop
 from .recorder import Recorder, summary_lines, unique_path, value_columns
 
 
@@ -29,7 +29,7 @@ def build_parser(prog: str | None = None) -> argparse.ArgumentParser:
     ap.add_argument("--parity", choices=PARITY.keys(), default="N")
     ap.add_argument("--databits", type=int, choices=[7, 8], default=8)
     ap.add_argument("--stopbits", type=int, choices=[1, 2], default=1)
-    ap.add_argument("--unit", choices=UNITS, default="kgf", help="토크 단위. 장비 F-13 설정과 맞출 것 (기본 kgf)")
+    ap.add_argument("--unit", choices=UNITS, default=DEFAULT_UNIT, help=f"토크 단위. 장비 F-13 설정과 맞출 것 (기본 {DEFAULT_UNIT})")
     ap.add_argument("--outdir", default=str(DEFAULT_DATA_DIR), help="저장 폴더 (기본: 프로그램 옆 data)")
     ap.add_argument("--suffix", default="", help="파일 이름 접미사")
     ap.add_argument("--raw", action="store_true", help="원본 수신 줄 출력")

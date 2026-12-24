@@ -47,6 +47,7 @@ from ..i18n import LANGUAGES, get_language, set_language, tr
 from ..receiver import (
     BAUDS,
     CHANNELS,
+    DEFAULT_UNIT,
     NO_DATA_SEC,
     PARITY,
     SIM_PORT,
@@ -97,12 +98,12 @@ class LoggerController(QObject):
     recordingChanged = Signal(bool)
     eventsArrived = Signal(list)
 
-    def __init__(self, unit: str = "kgf", record_dir=DEFAULT_DATA_DIR, parent=None):
+    def __init__(self, unit: str = DEFAULT_UNIT, record_dir=DEFAULT_DATA_DIR, parent=None):
         super().__init__(parent)
         self.events = EventLog()
         self.recorder = Recorder()
         self.rx = Receiver(self.recorder, self.events)
-        self.unit = unit if unit in UNITS else "kgf"
+        self.unit = unit if unit in UNITS else DEFAULT_UNIT
         self.record_dir = Path(record_dir)
         self.port: PortSettings | None = None
         self._stop: threading.Event | None = None
@@ -339,7 +340,7 @@ class CurrentPanel(QGroupBox):
         g.setColumnStretch(1, 1)
         self.torque = ValueLabel("-", min_chars=9, big=True)
         self.rpm = ValueLabel("-", min_chars=9, big=True)
-        self.torque_unit = QLabel("kgf")
+        self.torque_unit = QLabel(DEFAULT_UNIT)
         self.period = ValueLabel("-", min_chars=9)
         self.hz = muted_label("")
         self.cycles = ValueLabel("0", min_chars=9)
@@ -1044,7 +1045,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--parity", choices=PARITY.keys(), default="N")
     ap.add_argument("--databits", type=int, choices=[7, 8], default=8)
     ap.add_argument("--stopbits", type=int, choices=[1, 2], default=1)
-    ap.add_argument("--unit", choices=UNITS, help="토크 단위. 장비 F-13 설정과 맞출 것 (기본: 마지막으로 고른 단위)")
+    ap.add_argument("--unit", choices=UNITS, help=f"토크 단위. 장비 F-13 설정과 맞출 것 (기본: 마지막으로 고른 단위, 처음에는 {DEFAULT_UNIT})")
     ap.add_argument("--outdir", help="저장 폴더 (기본: 마지막으로 고른 폴더, 처음에는 프로그램 옆 data)")
     ap.add_argument("--suffix", help="파일 이름 접미사 입력 칸 초기값")
     ap.add_argument("--window", type=float, help="그래프 표시 구간 초기값 (초, 기본 30)")
@@ -1064,7 +1065,7 @@ def main(argv=None) -> int:
     app = create_app("HA130TR.Logger", args.lang)
     st = app_settings()
 
-    unit = args.unit or str(st.value("logger/unit", "kgf"))
+    unit = args.unit or str(st.value("logger/unit", DEFAULT_UNIT))
     outdir = args.outdir or str(st.value("logger/dir", "") or "") or str(DEFAULT_DATA_DIR)
     try:
         window_s = float(args.window or st.value("logger/window", 30) or 30)

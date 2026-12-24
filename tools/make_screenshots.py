@@ -179,10 +179,10 @@ def shoot_logger(lang: str, csv_dir: str):
     from ha130tr.events import Event
     from ha130tr.gui import logger_window as lw
     from ha130tr.i18n import set_language, tr
-    from ha130tr.receiver import SIM_PORT
+    from ha130tr.receiver import DEFAULT_UNIT, SIM_PORT
 
     set_language(lang)
-    ctl = lw.LoggerController("kgf", csv_dir)
+    ctl = lw.LoggerController(DEFAULT_UNIT, csv_dir)
     win = lw.LoggerWindow(ctl, window_s=30, restore=False)
     win.persist_settings = False  # 닫을 때 설정을 쓰지 않음
     win.setAttribute(Qt.WA_DontShowOnScreen, True)

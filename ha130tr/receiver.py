@@ -30,8 +30,9 @@ LAST_CH = "2"
 BAUDS = (2400, 4800, 9600)  # 장비 F-10
 PARITY = {"N": serial.PARITY_NONE, "E": serial.PARITY_EVEN, "O": serial.PARITY_ODD}
 STOPBITS = {1: serial.STOPBITS_ONE, 2: serial.STOPBITS_TWO}
-# 장비 F-13 Force unit 설정값과 같게 고른다 (장비는 단위를 보내지 않음)
-UNITS = ("kgf", "N", "lb", "kgcm2", "bar", "MPa")
+# 장비 F-13 Force unit 설정값과 같게 고른다 (장비는 단위를 보내지 않음). CSV 열 이름(Torque_<단위>)과 그래프 축에 쓰임
+UNITS = ("N.m", "kgf", "N", "lb", "kgcm2", "bar", "MPa")
+DEFAULT_UNIT = "N.m"
 
 NO_DATA_SEC = 2.0  # 이 시간 동안 수신이 없으면 경고 (정상 주기 ~66 ms)
 RECONNECT_SEC = 1.0  # 통신 끊김 시 다시 연결을 시도하는 간격

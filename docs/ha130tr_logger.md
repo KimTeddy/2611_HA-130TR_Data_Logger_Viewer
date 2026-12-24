@@ -29,7 +29,7 @@ USB-시리얼 변환기(이 PC에서는 **COM4**)로 받아서
 | 채널 | `S1` = CH1 = **Torque**, `S2` = CH2 = **RPM** (HA-130TR 기준) |
 | `,NT,` | 매뉴얼상 **고정문자**. 상태값이 아니다 → CSV에 저장하지 않음 |
 | 값 | 부호 포함 8 bytes. 소수점 자리는 장비 F-01 설정(기본 1자리) |
-| 단위 | 장비는 단위를 **보내지 않음**. 장비 F-13(kgf/N/lb/…) 설정과 로거의 토크 단위를 사람이 맞춰야 함 |
+| 단위 | 장비는 단위를 **보내지 않음**. 장비 F-13 설정과 로거의 토크 단위(기본 N.m)를 사람이 맞춰야 함 |
 
 매뉴얼에는 Stream mode의 **송신 주기가 나와 있지 않다** → [check_rate.py](../check_rate.py)로 실측했다:
 
@@ -61,7 +61,7 @@ LoggerCLI 를 쓰라는 안내 창만 띄우고 끝낸다(`ha130tr_logger.py`).
 | `--port COM4` | 창: 시작하면서 이 포트에 연결(목록에 없으면 연결하지 않고 이벤트 로그에 오류). 콘솔: 기록할 포트(기본 COM4) |
 | `--baud 9600` | 통신 속도(2400/4800/9600만 허용). 창에서는 통신 속도 칸의 초기값 |
 | `--parity N` / `--databits 8` / `--stopbits 1` | 장비가 8N1 고정이라 창에는 칸이 없고 옵션으로만 바꾼다 |
-| `--unit kgf` | Torque 단위 이름(kgf, N, lb, kgcm2, bar, MPa). CSV 열 이름과 그래프 축에 붙음 |
+| `--unit N.m` | Torque 단위 이름(N.m, kgf, N, lb, kgcm2, bar, MPa, 기본 N.m — `receiver.DEFAULT_UNIT`). CSV 열 이름과 그래프 축에 붙음. 창은 마지막으로 고른 단위를 기억 |
 | `--outdir` | 저장 폴더 (기본: 창은 마지막으로 고른 폴더, 처음에는 프로그램 옆 `data`. exe 로 실행하면 exe 옆 `data`) |
 | `--suffix 텍스트` | 창: 접미사 입력 칸 초기값. 콘솔: 그대로 파일명에 사용 |
 | `--window 30` | 그래프 표시 구간 초기값(초, 5\~600) |
@@ -109,7 +109,7 @@ LoggerCLI 를 쓰라는 안내 창만 띄우고 끝낸다(`ha130tr_logger.py`).
 UTF-8 BOM(Excel에서 한글 깨짐 없음):
 
 ```
-Timestamp,Interval_ms,Torque_kgf,RPM
+Timestamp,Interval_ms,Torque_N.m,RPM
 2026-11-16 17:40:57.696,,-1.3,0.0
 2026-11-16 17:40:57.760,64,-1.3,0.0
 ```

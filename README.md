@@ -72,7 +72,7 @@ Python 3.10 이상(python.org) 또는 [uv](https://docs.astral.sh/uv/) 가 필�
 | 번호 | 영역 | 설명 |
 |---|---|---|
 | ① | 포트 | USB-시리얼 변환기의 COM 포트. ↻ 로 목록을 새로 읽습니다. 목록 맨 끝의 **`SIM`** 은 가상 장비입니다 (장비 없이 연습·시험) |
-| ② | 통신 속도 · 토크 단위 | 통신 속도는 장비 F-10 설정과 같게(기본 9600 bps). 단위는 장비 F-13 설정과 같게 고릅니다. 장비는 단위를 보내지 않으므로 CSV 열 이름과 그래프에만 쓰입니다 |
+| ② | 통신 속도 · 토크 단위 | 통신 속도는 장비 F-10 설정과 같게(기본 9600 bps). 단위는 장비 F-13 설정과 같게 고릅니다(기본 N.m). 장비는 단위를 보내지 않으므로 CSV 열 이름과 그래프에만 쓰입니다 |
 | ③ | 연결 / 연결 해제 | 기록 중에 연결을 끊으려 하면 기록을 저장하고 끊을지 묻습니다 |
 | ④ | 연결 상태 | 초록 = 수신 중(수신 주파수, 가상 장비면 "가상 장비" 표시), 노랑 = 데이터 기다리는 중 또는 2초 넘게 수신 없음, 빨강 = 연결 끊김(1초마다 다시 연결), 회색 = 연결 안 됨 |
 | ⑤ | 화면 언어 | 한국어 / English. 로거와 뷰어가 같은 설정을 씁니다 |
@@ -104,17 +104,18 @@ Python 3.10 이상(python.org) 또는 [uv](https://docs.astral.sh/uv/) 가 필�
 
 ## 장비 설정
 
-RS232C **9600 bps, 8N1**, F-09 ID = `00` (Stream mode). 단위는 장비가 보내지 않으므로 F-13 설정에 맞춰 로거의 토크 단위(또는 `--unit`)를 고릅니다 (기본 `kgf`).
+RS232C **9600 bps, 8N1**, F-09 ID = `00` (Stream mode). 단위는 장비가 보내지 않으므로 F-13 설정에 맞춰 로거의 토크 단위(또는 `--unit`)를 고릅니다 (기본 `N.m`).
 
 ## CSV 형식
 
 ```csv
-Timestamp,Interval_ms,Torque_kgf,RPM
+Timestamp,Interval_ms,Torque_N.m,RPM
 2026-11-16 18:15:10.459,,-2.5,5.0
 2026-11-16 18:15:10.523,64,-2.5,5.0
 ```
 
 - 파일 이름은 `HA130TR_<기록 시작 시각>[_접미사].csv` 입니다.
+- `Torque_` 뒤는 로거에서 고른 토크 단위입니다 (기본 `N.m`, 예제 파일은 `kgf`).
 - UTF-8 BOM이라 Excel에서 한글이 깨지지 않습니다.
 - 수신 주기는 약 66 ms(≈15 Hz)이고, `Interval_ms` 가 2000을 넘는 행은 수신이 끊겼던 곳입니다.
 
@@ -215,7 +216,7 @@ The first time you run `run_logger.bat` or `run_viewer.bat`, it creates `.venv` 
 | No. | Area | Description |
 |---|---|---|
 | ① | Port | COM port of the USB-serial adapter. ↻ reads the list again. **`SIM`** at the end of the list is a virtual device (practice and testing without the device) |
-| ② | Baud rate · Torque unit | Set the baud rate to match the device's F-10 setting (default 9600 bps). Choose the unit that matches its F-13 setting. The device does not send units, so it is used only for the CSV column name and the plot |
+| ② | Baud rate · Torque unit | Set the baud rate to match the device's F-10 setting (default 9600 bps). Choose the unit that matches its F-13 setting (default N.m). The device does not send units, so it is used only for the CSV column name and the plot |
 | ③ | Connect / Disconnect | If you disconnect while recording, it asks whether to save the recording and disconnect |
 | ④ | Link state | Green = receiving (receive rate; "Virtual device" when connected to SIM), yellow = waiting for data or nothing received for over 2 s, red = link lost (reconnects every second), gray = not connected |
 | ⑤ | Display language | 한국어 / English. The logger and the viewer share this setting |
@@ -247,17 +248,18 @@ With no range selected, the whole file is analyzed.
 
 ## Device settings
 
-RS232C **9600 bps, 8N1**, F-09 ID = `00` (Stream mode). The device does not send units, so choose the logger's torque unit (or `--unit`) to match its F-13 setting (default `kgf`).
+RS232C **9600 bps, 8N1**, F-09 ID = `00` (Stream mode). The device does not send units, so choose the logger's torque unit (or `--unit`) to match its F-13 setting (default `N.m`).
 
 ## CSV format
 
 ```csv
-Timestamp,Interval_ms,Torque_kgf,RPM
+Timestamp,Interval_ms,Torque_N.m,RPM
 2026-11-16 18:15:10.459,,-2.5,5.0
 2026-11-16 18:15:10.523,64,-2.5,5.0
 ```
 
 - Files are named `HA130TR_<recording start time>[_suffix].csv`.
+- The part after `Torque_` is the torque unit chosen in the logger (default `N.m`; the sample file uses `kgf`).
 - Saved as UTF-8 with BOM so Excel opens it cleanly.
 - Samples arrive about every 66 ms (≈15 Hz). A row whose `Interval_ms` is over 2000 marks a reception gap.
 

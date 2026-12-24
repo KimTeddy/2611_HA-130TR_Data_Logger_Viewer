@@ -15,7 +15,7 @@ LINE_GAP_S = 0.033
 
 
 def sim_values(t: float) -> tuple[float, float]:
-    """t 초의 (토크 kgf, 회전수 rpm): 천천히 오르내리는 회전수와 거기에 따라 변하는 토크."""
+    """t 초의 (토크, 회전수 rpm): 천천히 오르내리는 회전수와 거기에 따라 변하는 토크."""
     rpm = 1500 + 1200 * math.sin(2 * math.pi * t / 40.0)
     torque = 2.0 + 0.004 * rpm + 1.5 * math.sin(2 * math.pi * t / 7.0)
     return torque + random.gauss(0, 0.08), rpm + random.gauss(0, 3.0)
