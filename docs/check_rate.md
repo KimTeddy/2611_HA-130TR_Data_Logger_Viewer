@@ -14,9 +14,10 @@
 ```
 python check_rate.py --port COM4 --baud 9600 --duration 10
 python check_rate.py --raw        # 각 줄의 상대 수신 시각도 출력
+HA130TR-CheckRate.exe --port COM4 # 배포판 (더블클릭하면 기본값 COM4, 10초)
 ```
 
-옵션: `--port`, `--baud`, `--parity N|E|O`, `--databits 7|8`, `--stopbits 1|2`, `--duration`(초), `--raw`.
+옵션: `--port`, `--baud`, `--parity N|E|O`, `--databits 7|8`, `--stopbits 1|2`, `--duration`(초), `--raw`, `--version`.
 로거와 마찬가지로 다른 프로그램(Tera Term, 로거)이 포트를 쓰고 있으면 열 수 없다.
 포트를 못 열면 로거처럼 다른 포트를 입력받고, exe 를 더블클릭해 실행했으면 끝나기 전에 Enter 를 기다린다.
 
@@ -54,4 +55,5 @@ S1 -> S2 시간차 평균 32.91 ms
 - 측정 시작 직후 **첫 줄 조각은 버린다**(줄 중간부터 받으므로). 안 버리면 "형식 불일치 1개"가 항상 뜬다.
 - 정규식은 로거와 같지 않다: 여기서는 `S\d,<문자>,<값>` 형식을 넓게 받는다(상태 문자열을 고정하지 않음).
 - 줄 길이는 수신 원본에서 가장 긴 LF 구분 줄로 추정.
-- 의존성: pyserial만 (matplotlib 불필요).
+- 의존성: pyserial과 `ha130tr` 패키지의 콘솔 도우미(`ha130tr.console`: 포트 다시 묻기, Enter 대기, 출력 인코딩)만. Qt·numpy는 쓰지 않는다.
+- 화면 언어 전환은 없다(한국어 출력만).
