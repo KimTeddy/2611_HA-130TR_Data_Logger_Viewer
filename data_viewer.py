@@ -33,6 +33,11 @@ from matplotlib.backends.backend_tkagg import (FigureCanvasTkAgg,     # noqa: E4
                                                NavigationToolbar2Tk)
 from matplotlib.widgets import SpanSelector                           # noqa: E402
 
+from _version import __version__                                      # noqa: E402
+
+# 기본 data 폴더의 기준: exe로 실행하면 exe가 있는 폴더, 아니면 이 파일이 있는 폴더
+APP_DIR = Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__file__).parent
+
 GAP_MS = 2000               # 이 간격보다 크면 수신 끊김으로 보고 선을 끊음 (로거와 동일 기준)
 DISPLAY_BUCKETS = 3000      # 화면에 그릴 최대 구간 수 (그 이상은 최소/최대 포락선으로 축약)
 
@@ -226,7 +231,7 @@ class Viewer:
         self.loading = False
         self.q = queue.Queue()
 
-        root.title("HA-130TR 데이터 뷰어")
+        root.title(f"HA-130TR 데이터 뷰어 v{__version__}")
         sw, sh = root.winfo_screenwidth(), root.winfo_screenheight()
         root.geometry(f"{int(sw * 0.88)}x{int(sh * 0.85)}+{int(sw * 0.06)}+{int(sh * 0.04)}")
         style = ttk.Style()
@@ -433,7 +438,7 @@ class Viewer:
         self.toolbar.update()               # 홈(처음 보기) 위치를 현재 전체 보기로
         self.canvas.draw_idle()
 
-        self.root.title(f"HA-130TR 데이터 뷰어 - {d.path.name}")
+        self.root.title(f"HA-130TR 데이터 뷰어 v{__version__} - {d.path.name}")
         dur = d.t[-1]
         msg = (f"{d.path.name}   |   {d.n:,} 행   |   {dur:,.1f} s ({dur / 3600:.2f} h)"
                f"   |   수신 끊김 {d.gap_count}회")
@@ -597,7 +602,7 @@ class Viewer:
 
 
 def main():
-    folder = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent / "data"
+    folder = Path(sys.argv[1]) if len(sys.argv) > 1 else APP_DIR / "data"
     try:                                    # 고해상도 모니터에서 흐릿하지 않게
         import ctypes
         ctypes.windll.shcore.SetProcessDpiAwareness(1)

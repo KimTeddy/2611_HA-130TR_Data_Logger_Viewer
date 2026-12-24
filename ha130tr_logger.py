@@ -47,6 +47,11 @@ try:
 except ImportError:
     sys.exit("pyserial이 필요합니다:  pip install -r requirements.txt")
 
+from _version import __version__
+
+# 기본 저장 폴더의 기준: exe로 실행하면 exe가 있는 폴더, 아니면 이 파일이 있는 폴더
+APP_DIR = Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__file__).parent
+
 LINE_RE = re.compile(r"^\s*S(\d)\s*,\s*NT\s*,\s*([+-]?\s*\d+(?:\.\d+)?)\s*$", re.IGNORECASE)
 PARITY = {"N": serial.PARITY_NONE, "E": serial.PARITY_EVEN, "O": serial.PARITY_ODD}
 STOPBITS = {1: serial.STOPBITS_ONE, 2: serial.STOPBITS_TWO}
@@ -86,6 +91,40 @@ def unique_path(outdir, start, suffix):
         p = Path(outdir) / f"{base} ({k}).csv"
         k += 1
     return p
+
+
+# ----------------------------------------------------------------------------------------
+# 콘솔 (exe 더블클릭 실행 대비)
+# ----------------------------------------------------------------------------------------
+def owns_console():
+    """이 프로세스 혼자 콘솔을 쓰면 True (exe를 더블클릭한 경우: 끝나면 창이 바로 닫힘)"""
+    try:
+        import ctypes
+        return ctypes.windll.kernel32.GetConsoleProcessList((ctypes.c_ulong * 4)(), 4) == 1
+    except Exception:
+        return False
+
+
+def pause_if_own_console():
+    """창이 닫히기 전에 메시지를 읽을 수 있게 Enter를 기다림 (명령 프롬프트에서 실행하면 그냥 끝남)"""
+    if owns_console():
+        try:
+            input("\nEnter 를 누르면 창을 닫습니다...")
+        except (EOFError, KeyboardInterrupt):
+            pass
+
+
+def ask_port():
+    """포트를 못 열었을 때 다른 포트를 입력받음. 빈 입력이나 입력 불가(리다이렉트)면 None"""
+    if not sys.stdin or not sys.stdin.isatty():
+        return None
+    try:
+        s = input("다른 포트를 입력하세요 (예: COM5 또는 5, 그냥 Enter = 종료): ").strip()
+    except (EOFError, KeyboardInterrupt):
+        return None
+    if not s:
+        return None
+    return f"COM{s}" if s.isdigit() else s
 
 
 # ----------------------------------------------------------------------------------------
@@ -357,7 +396,7 @@ class LoggerApp:
         self.rec_patches = []
         self.closed = False
 
-        root.title("HA-130TR 로거")
+        root.title(f"HA-130TR 로거 v{__version__}")
         sw, sh = root.winfo_screenwidth(), root.winfo_screenheight()
         root.geometry(f"{int(sw * 0.75)}x{int(sh * 0.8)}+{int(sw * 0.1)}+{int(sh * 0.05)}")
         em = tkfont.nametofont("TkDefaultFont").measure("가")
@@ -565,7 +604,7 @@ def main():
     ap.add_argument("--stopbits", type=int, choices=[1, 2], default=1)
     ap.add_argument("--unit", choices=UNITS, default="kgf",
                     help="토크 단위. 장비 F-13 설정과 맞출 것 (기본 kgf)")
-    ap.add_argument("--outdir", default=str(Path(__file__).parent / "data"))
+    ap.add_argument("--outdir", default=str(APP_DIR / "data"))
     ap.add_argument("--suffix", default="",
                     help="파일명 접미사 (창 모드: 입력 칸 초기값, --no-plot: 그대로 사용)")
     ap.add_argument("--no-plot", action="store_true", help="창 없이 시작하자마자 기록 (Ctrl+C로 종료)")
@@ -573,6 +612,7 @@ def main():
                     help=f"그래프 시간축 초기 폭(초, {WINDOW_MIN}~{WINDOW_MAX}, 기본 30)")
     ap.add_argument("--raw", action="store_true", help="원본 수신 줄 출력")
     ap.add_argument("--list", action="store_true", help="사용 가능한 시리얼 포트 출력")
+    ap.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     args = ap.parse_args()
 
     if args.list:
@@ -587,15 +627,20 @@ def main():
         s.reset_input_buffer()
         return s
 
-    # 시작 시 포트를 못 열면 바로 종료 (설정 오류일 가능성이 높음)
-    try:
-        ser = open_port()
-    except serial.SerialException as e:
-        print(f"[오류] {args.port} 를 열 수 없습니다: {e}")
-        print("  - Tera Term 등 다른 프로그램이 포트를 사용 중이면 먼저 닫아 주세요.")
-        ports = ", ".join(p.device for p in serial.tools.list_ports.comports())
-        print(f"  - 사용 가능한 포트: {ports or '(없음)'}")
-        sys.exit(1)
+    # 시작 시 포트를 못 열면 다른 포트를 물어보고, 입력이 없으면 종료 (설정 오류일 가능성이 높음)
+    while True:
+        try:
+            ser = open_port()
+            break
+        except serial.SerialException as e:
+            print(f"[오류] {args.port} 를 열 수 없습니다: {e}")
+            print("  - Tera Term 등 다른 프로그램이 포트를 사용 중이면 먼저 닫아 주세요.")
+            ports = ", ".join(p.device for p in serial.tools.list_ports.comports())
+            print(f"  - 사용 가능한 포트: {ports or '(없음)'}")
+            port = ask_port()
+            if port is None:
+                sys.exit(1)
+            args.port = port
 
     outdir = Path(args.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
@@ -653,4 +698,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    finally:
+        pause_if_own_console()

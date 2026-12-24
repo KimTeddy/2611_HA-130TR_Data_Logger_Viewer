@@ -16,11 +16,45 @@ from collections import Counter, defaultdict
 
 try:
     import serial
+    import serial.tools.list_ports
 except ImportError:
     sys.exit("pyserial이 필요합니다:  pip install -r requirements.txt")
 
+from _version import __version__
+
 LINE_RE = re.compile(r"^\s*(S\d+)\s*,\s*([A-Za-z]+)\s*,\s*([+-]?\s*\d+(?:\.\d+)?)\s*$")
 PARITY = {"N": serial.PARITY_NONE, "E": serial.PARITY_EVEN, "O": serial.PARITY_ODD}
+
+
+def owns_console():
+    """이 프로세스 혼자 콘솔을 쓰면 True (exe를 더블클릭한 경우: 끝나면 창이 바로 닫힘)"""
+    try:
+        import ctypes
+        return ctypes.windll.kernel32.GetConsoleProcessList((ctypes.c_ulong * 4)(), 4) == 1
+    except Exception:
+        return False
+
+
+def pause_if_own_console():
+    """창이 닫히기 전에 결과를 읽을 수 있게 Enter를 기다림 (명령 프롬프트에서 실행하면 그냥 끝남)"""
+    if owns_console():
+        try:
+            input("\nEnter 를 누르면 창을 닫습니다...")
+        except (EOFError, KeyboardInterrupt):
+            pass
+
+
+def ask_port():
+    """포트를 못 열었을 때 다른 포트를 입력받음. 빈 입력이나 입력 불가(리다이렉트)면 None"""
+    if not sys.stdin or not sys.stdin.isatty():
+        return None
+    try:
+        s = input("다른 포트를 입력하세요 (예: COM5 또는 5, 그냥 Enter = 종료): ").strip()
+    except (EOFError, KeyboardInterrupt):
+        return None
+    if not s:
+        return None
+    return f"COM{s}" if s.isdigit() else s
 
 
 def summarize(name, times):
@@ -48,15 +82,24 @@ def main():
     ap.add_argument("--stopbits", type=int, choices=[1, 2], default=1)
     ap.add_argument("--duration", type=float, default=10.0, help="측정 시간(초)")
     ap.add_argument("--raw", action="store_true", help="수신 줄과 상대 시각 출력")
+    ap.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     args = ap.parse_args()
 
-    try:
-        ser = serial.Serial(args.port, args.baud, bytesize=args.databits,
-                            parity=PARITY[args.parity],
-                            stopbits=serial.STOPBITS_TWO if args.stopbits == 2 else serial.STOPBITS_ONE,
-                            timeout=0.01)
-    except serial.SerialException as e:
-        sys.exit(f"[오류] {args.port} 를 열 수 없습니다: {e}\n  (Tera Term/로거가 포트를 쓰고 있으면 닫아 주세요)")
+    while True:
+        try:
+            ser = serial.Serial(args.port, args.baud, bytesize=args.databits,
+                                parity=PARITY[args.parity],
+                                stopbits=serial.STOPBITS_TWO if args.stopbits == 2 else serial.STOPBITS_ONE,
+                                timeout=0.01)
+            break
+        except serial.SerialException as e:
+            print(f"[오류] {args.port} 를 열 수 없습니다: {e}\n  (Tera Term/로거가 포트를 쓰고 있으면 닫아 주세요)")
+            ports = ", ".join(p.device for p in serial.tools.list_ports.comports())
+            print(f"  사용 가능한 포트: {ports or '(없음)'}")
+            port = ask_port()
+            if port is None:
+                sys.exit(1)
+            args.port = port
 
     print(f"{args.port} ({args.baud}, {args.databits}{args.parity}{args.stopbits}) "
           f"에서 {args.duration:.0f}초 동안 측정합니다...")
@@ -147,4 +190,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    finally:
+        pause_if_own_console()
